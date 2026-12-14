@@ -44,7 +44,7 @@ export default function ProfileAvatar({ variant = 'hero' }) {
       className={
         isHero
           ? 'group/avatar relative flex h-48 w-36 items-center justify-center rounded-3xl sm:h-56 sm:w-44 md:h-60 md:w-48'
-          : 'relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full'
+          : 'relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full sm:h-10 sm:w-10'
       }
     >
       {/* Mild synced outer ambient halo (hero only, max 18%-22% opacity) */}

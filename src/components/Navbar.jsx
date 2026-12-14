@@ -8,6 +8,36 @@ import ProfileAvatar from './ProfileAvatar';
 
 const TRANSITION = { duration: 0.25, ease: 'easeOut' };
 
+function ThemeToggleIcon({ isLight }) {
+  return (
+    <AnimatePresence mode="wait" initial={false}>
+      {isLight ? (
+        <motion.span
+          key="moon"
+          initial={{ opacity: 0, rotate: -30, scale: 0.8 }}
+          animate={{ opacity: 1, rotate: 0, scale: 1 }}
+          exit={{ opacity: 0, rotate: 30, scale: 0.8 }}
+          transition={{ duration: 0.18 }}
+          className="inline-flex"
+        >
+          <Moon className="h-[17px] w-[17px]" strokeWidth={1.9} />
+        </motion.span>
+      ) : (
+        <motion.span
+          key="sun"
+          initial={{ opacity: 0, rotate: 30, scale: 0.8 }}
+          animate={{ opacity: 1, rotate: 0, scale: 1 }}
+          exit={{ opacity: 0, rotate: -30, scale: 0.8 }}
+          transition={{ duration: 0.18 }}
+          className="inline-flex"
+        >
+          <Sun className="h-[17px] w-[17px]" strokeWidth={1.9} />
+        </motion.span>
+      )}
+    </AnimatePresence>
+  );
+}
+
 export default function Navbar({
   activeTab,
   isAvatarDocked,
@@ -87,14 +117,14 @@ export default function Navbar({
             e.preventDefault();
             handleLinkClick('home');
           }}
-          className="group flex min-w-0 shrink-0 items-center gap-3 focus:outline-none"
+          className="group flex min-w-0 shrink-0 items-center gap-2.5 focus:outline-none sm:gap-3"
         >
-          <div className="relative flex h-10 w-10 shrink-0 items-center justify-center">
+          <div className="relative flex h-9 w-9 shrink-0 items-center justify-center sm:h-10 sm:w-10">
             {isAvatarDocked ? (
               <ProfileAvatar variant="navbar" />
             ) : (
               <span
-                className={`flex h-10 w-10 items-center justify-center rounded-full border transition-colors duration-250 ease-out ${
+                className={`flex h-9 w-9 items-center justify-center rounded-full border transition-colors duration-250 ease-out sm:h-10 sm:w-10 ${
                   isLight
                     ? 'border-[#E5E0D5] bg-[#FFFFFF] text-[#9A6700] group-hover:border-[#9A6700]/65'
                     : 'border-[rgba(201,168,76,0.26)] bg-[#121215] text-[#C9A84C] group-hover:border-[#C9A84C]/65 group-hover:text-[#E2C779]'
@@ -106,7 +136,7 @@ export default function Navbar({
           </div>
 
           <div className="flex min-w-0 flex-col">
-            <span className="truncate font-display text-base font-semibold tracking-[0.07em] text-[#F6F1E5] sm:text-lg lg:text-base xl:text-lg">
+            <span className="truncate font-display text-[15px] font-semibold tracking-[0.06em] text-[#F6F1E5] sm:text-lg sm:tracking-[0.07em] lg:text-base xl:text-lg">
               VELVISHAL SATHYA
             </span>
             <span className="truncate font-mono text-[10px] uppercase tracking-[0.15em] text-[#ABA79E] sm:text-xs lg:text-[10px] xl:text-xs">
@@ -207,59 +237,53 @@ export default function Navbar({
             onClick={toggleTheme}
             aria-label={isLight ? 'Switch to Dark Mode' : 'Switch to Light Mode'}
             title={isLight ? 'Switch to Dark Mode' : 'Switch to Light Mode'}
-            className={`hidden h-10 w-10 cursor-pointer items-center justify-center rounded-xl border transition-all duration-250 ease-out lg:inline-flex xl:h-[42px] xl:w-[42px] ${
+            className={`hidden h-10 w-10 cursor-pointer items-center justify-center rounded-full border transition-all duration-250 ease-out lg:inline-flex ${
               isLight
                 ? 'border-[#E5E0D5] bg-[#FFFFFF] text-[#9A6700] shadow-xs hover:border-[#9A6700]/65 hover:bg-[#FDF6E7]'
                 : 'border-[rgba(201,168,76,0.28)] bg-[#121215] text-[#E2C779] hover:border-[#E2C779]/65 hover:bg-[#18181D] hover:shadow-[0_0_14px_rgba(201,168,76,0.16)]'
             }`}
           >
-            <AnimatePresence mode="wait" initial={false}>
-              {isLight ? (
-                <motion.span
-                  key="moon"
-                  initial={{ opacity: 0, rotate: -30, scale: 0.8 }}
-                  animate={{ opacity: 1, rotate: 0, scale: 1 }}
-                  exit={{ opacity: 0, rotate: 30, scale: 0.8 }}
-                  transition={{ duration: 0.18 }}
-                  className="inline-flex"
-                >
-                  <Moon className="h-[17px] w-[17px]" strokeWidth={1.9} />
-                </motion.span>
-              ) : (
-                <motion.span
-                  key="sun"
-                  initial={{ opacity: 0, rotate: 30, scale: 0.8 }}
-                  animate={{ opacity: 1, rotate: 0, scale: 1 }}
-                  exit={{ opacity: 0, rotate: -30, scale: 0.8 }}
-                  transition={{ duration: 0.18 }}
-                  className="inline-flex"
-                >
-                  <Sun className="h-[17px] w-[17px]" strokeWidth={1.9} />
-                </motion.span>
-              )}
-            </AnimatePresence>
+            <ThemeToggleIcon isLight={isLight} />
           </button>
 
-          {/* Mobile/Tablet Hamburger Button */}
-          <button
-            type="button"
-            aria-label={
-              mobileOpen ? 'Close navigation menu' : 'Open navigation menu'
-            }
-            aria-expanded={mobileOpen}
-            onClick={() => setMobileOpen((prev) => !prev)}
-            className={`inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-xl border transition-colors duration-250 ease-out lg:hidden ${
-              isLight
-                ? 'border-[#E5E0D5] bg-[#FFFFFF] text-[#141416] hover:border-[#9A6700]/60 hover:text-[#9A6700]'
-                : 'border-[rgba(201,168,76,0.24)] bg-[#121215] text-[#F5F2EB] hover:border-[#C9A84C]/65 hover:text-[#E2C779]'
-            }`}
-          >
-            {mobileOpen ? (
-              <X className="h-5 w-5" strokeWidth={1.85} />
-            ) : (
-              <Menu className="h-5 w-5" strokeWidth={1.85} />
-            )}
-          </button>
+          {/* Mobile & Tablet Top Bar Theme Toggle + Hamburger Menu Group */}
+          <div className="flex shrink-0 items-center gap-2 lg:hidden">
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={
+                isLight ? 'Switch to Dark Mode' : 'Switch to Light Mode'
+              }
+              title={isLight ? 'Switch to Dark Mode' : 'Switch to Light Mode'}
+              className={`inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border transition-all duration-250 ease-out ${
+                isLight
+                  ? 'border-[#E5E0D5] bg-[#FFFFFF] text-[#9A6700] shadow-xs hover:border-[#9A6700]/65 hover:bg-[#FDF6E7]'
+                  : 'border-[rgba(201,168,76,0.28)] bg-[#121215] text-[#E2C779] hover:border-[#E2C779]/65 hover:bg-[#18181D]'
+              }`}
+            >
+              <ThemeToggleIcon isLight={isLight} />
+            </button>
+
+            <button
+              type="button"
+              aria-label={
+                mobileOpen ? 'Close navigation menu' : 'Open navigation menu'
+              }
+              aria-expanded={mobileOpen}
+              onClick={() => setMobileOpen((prev) => !prev)}
+              className={`inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border transition-colors duration-250 ease-out ${
+                isLight
+                  ? 'border-[#E5E0D5] bg-[#FFFFFF] text-[#141416] hover:border-[#9A6700]/60 hover:text-[#9A6700]'
+                  : 'border-[rgba(201,168,76,0.24)] bg-[#121215] text-[#F5F2EB] hover:border-[#C9A84C]/65 hover:text-[#E2C779]'
+              }`}
+            >
+              {mobileOpen ? (
+                <X className="h-[18px] w-[18px]" strokeWidth={1.85} />
+              ) : (
+                <Menu className="h-[18px] w-[18px]" strokeWidth={1.85} />
+              )}
+            </button>
+          </div>
         </div>
       </div>
 
@@ -324,38 +348,7 @@ export default function Navbar({
                 );
               })}
 
-              {/* Mobile / Tablet Theme Switcher */}
-              <button
-                type="button"
-                onClick={toggleTheme}
-                className={`mt-2 flex min-h-[48px] w-full cursor-pointer items-center justify-between rounded-xl border px-4 py-2.5 font-mono text-xs font-medium transition-colors duration-250 ${
-                  isLight
-                    ? 'border-[#E5E0D5] bg-[#FFFFFF] text-[#141416] hover:border-[#9A6700]/60'
-                    : 'border-[rgba(201,168,76,0.22)] bg-[#121215] text-[#EAE8E1] hover:border-[#C9A84C]/55'
-                }`}
-              >
-                <span className="flex items-center gap-2.5">
-                  {isLight ? (
-                    <Moon className="h-4 w-4 text-[#9A6700]" strokeWidth={1.9} />
-                  ) : (
-                    <Sun className="h-4 w-4 text-[#E2C779]" strokeWidth={1.9} />
-                  )}
-                  <span>
-                    {isLight ? 'Switch to Dark Mode' : 'Switch to Light Mode'}
-                  </span>
-                </span>
-                <span
-                  className={`rounded px-2 py-0.5 text-[10px] uppercase ${
-                    isLight
-                      ? 'bg-[#FDF6E7] text-[#9A6700]'
-                      : 'bg-[#0A0A0C] text-[#C9A84C]'
-                  }`}
-                >
-                  {isLight ? 'LIGHT' : 'DARK'}
-                </span>
-              </button>
-
-              <div className="mt-2 flex flex-col gap-2.5 border-t border-[rgba(201,168,76,0.14)] pt-3.5">
+              <div className="mt-3 flex flex-col gap-2.5 border-t border-[rgba(201,168,76,0.14)] pt-3.5">
                 <a
                   href={PROJECT_INQUIRY_MAILTO}
                   onClick={() => setMobileOpen(false)}
