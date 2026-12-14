@@ -1,0 +1,134 @@
+@import "tailwindcss";
+
+@theme {
+  --color-bg: #0A0A0C;
+  --color-surface: #121215;
+  --color-surface-hover: #18181D;
+  --color-accent: #C9A84C;
+  --color-gold-soft: #E2C779;
+  --color-text: #EAE8E1;
+  --color-muted: #96948C;
+
+  --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+:root {
+  --color-bg: #0A0A0C;
+  --color-surface: #121215;
+  --color-surface-hover: #18181D;
+  --color-accent: #C9A84C;
+  --color-gold-soft: #E2C779;
+  --color-text: #EAE8E1;
+  --color-muted: #96948C;
+  --border-subtle: rgba(201, 168, 76, 0.14);
+  --border-hover: rgba(201, 168, 76, 0.34);
+}
+
+html {
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  scroll-behavior: smooth;
+  scroll-padding-top: 5.75rem;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(201, 168, 76, 0.32) #0A0A0C;
+}
+
+body {
+  margin: 0;
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  overflow-x: clip;
+}
+
+/* Faint architectural PCB trace & via grid (< 6% opacity) */
+.pcb-grid-bg {
+  background-color: #0A0A0C;
+  background-image:
+    radial-gradient(ellipse 65% 40% at 50% 0%, rgba(201, 168, 76, 0.045), transparent 70%),
+    radial-gradient(circle at 1px 1px, rgba(201, 168, 76, 0.055) 1px, transparent 0),
+    linear-gradient(to right, rgba(255, 255, 255, 0.022) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.022) 1px, transparent 1px);
+  background-size: 100% 100%, 112px 112px, 28px 28px, 28px 28px;
+  background-position: 0 0, 0 0, 0 0, 0 0;
+}
+
+/* Crisp 1px brushed gold hairline card with subtle radial spotlight support */
+.spotlight-card {
+  position: relative;
+  background-color: var(--color-surface);
+  border: 1px solid var(--border-subtle);
+  transition:
+    border-color 250ms ease-out,
+    background-color 250ms ease-out,
+    transform 250ms ease-out,
+    box-shadow 250ms ease-out;
+}
+
+.spotlight-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    420px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+    rgba(201, 168, 76, 0.08),
+    transparent 65%
+  );
+  transition: opacity 250ms ease-out;
+}
+
+.spotlight-card:hover {
+  background-color: var(--color-surface-hover);
+  border-color: var(--border-hover);
+  box-shadow: 0 12px 32px -16px rgba(201, 168, 76, 0.14);
+}
+
+.spotlight-card:hover::before {
+  opacity: 1;
+}
+
+/* Mild orbiting golden border beam for Hero portrait */
+@keyframes orbit-gold-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-orbit-gold {
+  animation: orbit-gold-spin 7.5s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-orbit-gold {
+    animation: none;
+  }
+}
+
+/* Minimal Obsidian & Muted Gold Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0A0A0C;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: rgba(201, 168, 76, 0.32);
+  border-radius: 9999px;
+  border: 2px solid #0A0A0C;
+  transition: background-color 200ms ease-out;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(226, 199, 121, 0.58);
+}
