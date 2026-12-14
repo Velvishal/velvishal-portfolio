@@ -15,6 +15,7 @@ import {
   Lightbulb,
   Play,
   Send,
+  ShieldCheck,
   Sparkles,
   Target,
   X,
@@ -128,11 +129,12 @@ export default function ProjectInspectorModal({ project, onClose }) {
                     <span className="inline-flex items-center gap-1.5 rounded border border-[rgba(201,168,76,0.3)] bg-[#C9A84C]/10 px-2.5 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-[#E2C779]">
                       {project.badge}
                     </span>
-                    {project.patentNumber && (
-                      <span className="rounded border border-[rgba(201,168,76,0.22)] bg-[#0A0A0C] px-2 py-0.5 font-mono text-[10px] text-[#E2C779]">
-                        {project.patentNumber}
-                      </span>
-                    )}
+                    {project.patentNumber &&
+                      !(project.badge || '').includes(project.patentNumber) && (
+                        <span className="rounded border border-[rgba(201,168,76,0.22)] bg-[#0A0A0C] px-2 py-0.5 font-mono text-[10px] text-[#E2C779]">
+                          No. {project.patentNumber}
+                        </span>
+                      )}
                   </div>
                   <h2 className="mt-2 font-display text-xl font-bold tracking-tight text-[#EAE8E1] sm:text-3xl">
                     {project.title}
@@ -243,6 +245,46 @@ export default function ProjectInspectorModal({ project, onClose }) {
                       </div>
                     );
                   })()}
+                </div>
+              )}
+
+              {/* Verified Indian Patent Journal Details (when present) */}
+              {(project.patentNumber || project.inventionTitle) && (
+                <div className="rounded-lg border border-[rgba(201,168,76,0.24)] bg-[#0A0A0C] p-4">
+                  <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.14em] text-[#E2C779]">
+                      <ShieldCheck className="h-3.5 w-3.5 text-[#C9A84C]" />
+                      <span>Indian Patent Journal — Patent Published</span>
+                    </span>
+                    {project.patentNumber && (
+                      <span className="rounded border border-[rgba(201,168,76,0.26)] bg-[#121215] px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[#E2C779]">
+                        App. / Pub. No. {project.patentNumber}
+                      </span>
+                    )}
+                  </div>
+                  {project.inventionTitle && (
+                    <p className="font-display text-sm font-semibold text-[#EAE8E1] sm:text-base">
+                      &ldquo;{project.inventionTitle}&rdquo;
+                    </p>
+                  )}
+                  <div className="mt-2.5 flex flex-wrap gap-x-5 gap-y-1 font-mono text-[11px] text-[#96948C]">
+                    {project.filingDate && (
+                      <span>Filing Date: {project.filingDate}</span>
+                    )}
+                    {project.publicationDate && (
+                      <span>Publication Date: {project.publicationDate}</span>
+                    )}
+                    {project.inventor && (
+                      <span>Primary Inventor: {project.inventor}</span>
+                    )}
+                    {project.applicant && (
+                      <span>Applicant: {project.applicant}</span>
+                    )}
+                  </div>
+                  <p className="mt-2 border-t border-[rgba(201,168,76,0.12)] pt-2 font-mono text-[11px] text-[#E2C779]">
+                    Formally submitted as a Technical Proposal to the Government
+                    of Tamil Nadu.
+                  </p>
                 </div>
               )}
 

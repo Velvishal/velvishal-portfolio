@@ -22,19 +22,25 @@ export const PROJECTS = [
   {
     id: 'the-agnispark',
     title: 'THE AGNISPARK',
-    date: 'Aug 2025',
+    date: '07 Aug 2026',
     category: 'IoT & Hardware',
-    badge: 'PATENT PUBLISHED',
-    patentNumber: 'PATENT_NUMBER_PENDING',
+    badge: 'Patent Published • No. 202641087567 A',
+    patentNumber: '202641087567 A',
+    inventionTitle:
+      'Integrated LoRa-Based Telemetry Architecture for Precision Smart Farming',
+    filingDate: '17 Jul 2026',
+    publicationDate: '07 Aug 2026',
+    inventor: 'Velvishal S',
+    applicant: 'Meenakshi Sundararajan Engineering College',
     domain: 'Industrial IoT (IIoT) & Off-Grid Telemetry',
     summary:
-      'Solar-powered Sub-GHz LoRa telemetry node delivering real-time off-grid monitoring across a 250m range.',
+      'Solar Sub-GHz LoRa telemetry (App. No. 202641087567 A, Published 07 Aug 2026) and TN Govt. Technical Proposal.',
     problem:
       'Off-grid agricultural and industrial fields suffer from high-power, short-range telemetry and delayed hazard monitoring.',
     solution:
       'Engineered a solar-powered Sub-GHz LoRa (SX1278) telemetry architecture for continuous real-time environmental monitoring with a verified 250m field transmission range.',
     impact:
-      'Patent Published (Indian Patent Journal) • Formally Submitted as a Technical Proposal to the Government of Tamil Nadu.',
+      'Patent Published (Indian Patent Journal, App. No. 202641087567 A, Published 07 Aug 2026). Formally submitted as a Technical Proposal to the Government of Tamil Nadu.',
     imageUrl: '',
     videoUrl: '',
     techStack: ['LoRa SX1278', 'ESP32', 'Solar Power', 'IIoT', 'Custom PCB'],

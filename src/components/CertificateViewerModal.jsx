@@ -25,15 +25,15 @@ function normalizeDocument(doc) {
 
   // Patent document
   if (doc.docType === 'patent' || doc.projectId === 'the-agnispark') {
+    const pubNo = doc.patentNumber || '202641087567 A';
     return {
       title: doc.title,
       subtitle: doc.description,
-      primaryBadge: doc.badge || 'PATENT PUBLISHED',
-      secondaryBadge: 'PATENT DOCUMENT',
-      certificateId: doc.patentNumber || doc.certificateId || 'PATENT_NUMBER_PENDING',
-      date: doc.date,
-      venue:
-        'Patent Published (Indian Patent Journal) • Formally Submitted as a Technical Proposal to the Government of Tamil Nadu',
+      primaryBadge: doc.badge || `Patent Published • No. ${pubNo}`,
+      secondaryBadge: 'INDIAN PATENT JOURNAL',
+      certificateId: `App. No. ${pubNo}`,
+      date: `Filed ${doc.filingDate || '17 Jul 2026'} • Published ${doc.publicationDate || '07 Aug 2026'}`,
+      venue: `Primary Inventor: ${doc.inventor || 'Velvishal S'} (Applicant: ${doc.applicant || 'Meenakshi Sundararajan Engineering College'}) • Formally submitted as a Technical Proposal to the Government of Tamil Nadu.`,
       certificateImage: doc.certificateImage,
       kind: 'patent',
     };

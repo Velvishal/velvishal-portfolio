@@ -99,34 +99,70 @@ export default function AchievementsSection({
           <SpotlightCard className="relative z-10 rounded-[11px] border-0 bg-[#121215] p-6 sm:p-8 lg:p-9">
             {/* Top Badges */}
             <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-2 rounded-full bg-[#C9A84C] px-3.5 py-1 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#0A0A0C] shadow-[0_0_20px_rgba(201,168,76,0.25)]">
-                  <ShieldCheck className="h-3.5 w-3.5" strokeWidth={2.2} />
-                  <span>{patent.badge}</span>
-                </span>
-                {patent.patentNumber && (
-                  <span className="rounded border border-[rgba(201,168,76,0.26)] bg-[#0A0A0C] px-2.5 py-1 font-mono text-[10px] tracking-wider text-[#E2C779]">
-                    {patent.patentNumber}
-                  </span>
-                )}
-              </div>
+              <span className="inline-flex items-center gap-2 rounded-full bg-[#C9A84C] px-3.5 py-1 font-mono text-[11px] font-semibold tracking-[0.08em] text-[#0A0A0C] shadow-[0_0_20px_rgba(201,168,76,0.25)]">
+                <ShieldCheck className="h-3.5 w-3.5" strokeWidth={2.2} />
+                <span>{patent.badge}</span>
+              </span>
 
               <span className="rounded border border-[rgba(201,168,76,0.22)] bg-[#0A0A0C] px-3 py-1 font-mono text-xs uppercase tracking-wider text-[#E2C779]">
-                {patent.date}
+                PUBLISHED {patent.publicationDate || patent.date}
               </span>
             </div>
 
-            {/* Title & Description */}
+            {/* Title & Verified Journal Details */}
             <h3 className="font-display text-2xl font-bold tracking-tight text-[#EAE8E1] sm:text-3xl">
               {patent.title}
             </h3>
             <p className="mt-3 max-w-3xl text-sm leading-relaxed text-[#96948C] sm:text-base">
-              Wide-area IIoT hazard &amp; off-grid environmental telemetry
-              architecture with a verified 250m Sub-GHz LoRa transmission range.
+              {patent.description}
             </p>
-            <p className="mt-2.5 font-mono text-xs leading-relaxed text-[#E2C779] sm:text-[13px]">
-              Patent Published (Indian Patent Journal) &bull; Formally Submitted
-              as a Technical Proposal to the Government of Tamil Nadu
+
+            {/* Journal Record Metadata Grid */}
+            <div className="mt-4 grid grid-cols-1 gap-2.5 rounded-lg border border-[rgba(201,168,76,0.16)] bg-[#0A0A0C] p-3.5 font-mono text-xs sm:grid-cols-2 lg:grid-cols-4">
+              <div>
+                <span className="block text-[10px] uppercase tracking-wider text-[#96948C]">
+                  Application / Pub. No.
+                </span>
+                <span className="mt-0.5 block font-semibold text-[#E2C779]">
+                  {patent.patentNumber || '202641087567 A'}
+                </span>
+              </div>
+              <div>
+                <span className="block text-[10px] uppercase tracking-wider text-[#96948C]">
+                  Filing Date
+                </span>
+                <span className="mt-0.5 block text-[#EAE8E1]">
+                  {patent.filingDate || '17 Jul 2026'}
+                </span>
+              </div>
+              <div>
+                <span className="block text-[10px] uppercase tracking-wider text-[#96948C]">
+                  Publication Date
+                </span>
+                <span className="mt-0.5 block text-[#EAE8E1]">
+                  {patent.publicationDate || '07 Aug 2026'}
+                </span>
+              </div>
+              <div>
+                <span className="block text-[10px] uppercase tracking-wider text-[#96948C]">
+                  Primary Inventor
+                </span>
+                <span className="mt-0.5 block text-[#EAE8E1]">
+                  {patent.inventor || 'Velvishal S'}
+                </span>
+              </div>
+            </div>
+
+            <p className="mt-3 text-xs text-[#96948C] sm:text-sm">
+              <span className="font-mono text-[11px] uppercase tracking-wider text-[#C9A84C]">
+                Applicant:
+              </span>{' '}
+              {patent.applicant || 'Meenakshi Sundararajan Engineering College'}
+            </p>
+
+            <p className="mt-2 font-mono text-xs leading-relaxed text-[#E2C779] sm:text-[13px]">
+              {patent.proposalNote ||
+                'Formally submitted as a Technical Proposal to the Government of Tamil Nadu.'}
             </p>
 
             {/* Key Highlights Strip + Inspect Project CTA */}

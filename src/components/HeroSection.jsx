@@ -12,7 +12,7 @@ import HeroBackdrop from './HeroBackdrop';
 import ProfileAvatar from './ProfileAvatar';
 
 const CREDENTIALS = [
-  { label: '1 Patent Published', icon: ShieldCheck },
+  { label: 'Patent Published • No. 202641087567 A', icon: ShieldCheck },
   { label: '2 Best Paper Awards', icon: Award },
   { label: '4 Conference Papers', icon: BookOpen },
   { label: '7+ Core Builds', icon: Cpu },

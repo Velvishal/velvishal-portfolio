@@ -15,15 +15,36 @@ export function slugify(text) {
 }
 
 export function mapDbProjectToUi(row) {
+  const slug = row.slug || row.id;
+  const isAgnispark = slug === 'the-agnispark';
+  const rawBadge = row.badge || 'CORE BUILD';
+  const normalizedBadge =
+    isAgnispark &&
+    (rawBadge === 'PATENT OBTAINED' || rawBadge === 'PATENT PUBLISHED')
+      ? 'Patent Published • No. 202641087567 A'
+      : rawBadge;
+  const rawPatentNo = row.patent_number || '';
+  const normalizedPatentNo =
+    isAgnispark && (!rawPatentNo || rawPatentNo === 'PATENT_NUMBER_PENDING')
+      ? '202641087567 A'
+      : rawPatentNo;
+
   return {
-    id: row.slug || row.id,
+    id: slug,
     dbId: row.id,
-    slug: row.slug || row.id,
+    slug,
     title: row.title || '',
-    date: row.date || '',
+    date: isAgnispark && row.date === 'Aug 2025' ? '07 Aug 2026' : row.date || '',
     category: row.category || 'IoT & Hardware',
-    badge: row.badge || 'CORE BUILD',
-    patentNumber: row.patent_number || '',
+    badge: normalizedBadge,
+    patentNumber: normalizedPatentNo,
+    inventionTitle: isAgnispark
+      ? 'Integrated LoRa-Based Telemetry Architecture for Precision Smart Farming'
+      : '',
+    filingDate: isAgnispark ? '17 Jul 2026' : '',
+    publicationDate: isAgnispark ? '07 Aug 2026' : '',
+    inventor: isAgnispark ? 'Velvishal S' : '',
+    applicant: isAgnispark ? 'Meenakshi Sundararajan Engineering College' : '',
     domain: row.domain || '',
     summary: row.summary || row.solution || '',
     problem: row.problem || '',

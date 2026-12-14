@@ -396,7 +396,7 @@ export default function ProjectsAdminTab({
                   <input
                     value={form.badge}
                     onChange={(e) => setForm({ ...form, badge: e.target.value })}
-                    placeholder="PATENT PUBLISHED"
+                    placeholder="Patent Published • No. 202641087567 A"
                     className="min-h-[42px] w-full rounded-lg border border-[rgba(201,168,76,0.2)] bg-[#0A0A0C] px-3 py-2 text-sm text-[#EAE8E1] focus:border-[#E2C779] focus:outline-none"
                   />
                 </div>
@@ -412,7 +412,7 @@ export default function ProjectsAdminTab({
                     onChange={(e) =>
                       setForm({ ...form, patentNumber: e.target.value })
                     }
-                    placeholder="PATENT_NUMBER_PENDING"
+                    placeholder="202641087567 A"
                     className="min-h-[42px] w-full rounded-lg border border-[rgba(201,168,76,0.2)] bg-[#0A0A0C] px-3 py-2 font-mono text-xs text-[#EAE8E1] focus:border-[#E2C779] focus:outline-none"
                   />
                 </div>

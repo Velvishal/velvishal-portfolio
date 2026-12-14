@@ -8,16 +8,27 @@ export const ACHIEVEMENT_FILTERS = [
 export const PATENT_SPOTLIGHT = {
   id: 'the-agnispark',
   projectId: 'the-agnispark',
-  badge: 'PATENT PUBLISHED',
-  patentNumber: 'PATENT_NUMBER_PENDING',
-  date: 'AUG 2025',
-  title: 'THE AGNISPARK — Industrial IoT (IIoT) Patent',
+  badge: 'Patent Published • No. 202641087567 A',
+  patentNumber: '202641087567 A',
+  inventionTitle:
+    'Integrated LoRa-Based Telemetry Architecture for Precision Smart Farming',
+  filingDate: '17 Jul 2026',
+  publicationDate: '07 Aug 2026',
+  inventor: 'Velvishal S',
+  applicant: 'Meenakshi Sundararajan Engineering College',
+  date: '07 AUG 2026',
+  title:
+    'THE AGNISPARK — Integrated LoRa-Based Telemetry Architecture for Precision Smart Farming',
   description:
-    'Wide-area IIoT hazard & off-grid environmental telemetry architecture with a verified 250m Sub-GHz LoRa transmission range. Patent Published (Indian Patent Journal) • Formally Submitted as a Technical Proposal to the Government of Tamil Nadu.',
+    'Wide-area IIoT hazard & off-grid environmental telemetry architecture with a verified 250m Sub-GHz LoRa transmission range.',
+  proposalNote:
+    'Formally submitted as a Technical Proposal to the Government of Tamil Nadu.',
   highlights: [
     'Patent Published',
+    'No. 202641087567 A',
+    'Filed: 17 Jul 2026',
+    'Published: 07 Aug 2026',
     'Govt. of Tamil Nadu Proposal',
-    'Sub-GHz LoRa Telemetry',
   ],
   certificateImage: '/certificates/patent-agnispark.jpeg',
 };
