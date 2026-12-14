@@ -1,11 +1,20 @@
 import { useEffect, useRef, useState } from 'react';
+import { useTheme } from '../context/ThemeContext';
 
-const SPARK_COLORS = ['#E2C779', '#FFF4D2'];
+const DARK_SPARK_COLORS = ['#E2C779', '#FFF4D2'];
+const LIGHT_SPARK_COLORS = ['#9A6700', '#B47B00'];
 
 export default function CursorAuraOverlay() {
+  const { theme } = useTheme();
+  const isLight = theme === 'light';
   const [enabled, setEnabled] = useState(false);
   const auraRef = useRef(null);
   const canvasRef = useRef(null);
+  const isLightRef = useRef(isLight);
+
+  useEffect(() => {
+    isLightRef.current = isLight;
+  }, [isLight]);
 
   useEffect(() => {
     const finePointerMq = window.matchMedia('(pointer: fine)');
@@ -153,8 +162,12 @@ export default function CursorAuraOverlay() {
             vx: (Math.random() - 0.5) * 0.42,
             vy: -0.22 - Math.random() * 0.42,
             radius: 0.75 + Math.random() * 0.5, // 1.5px - 2.5px diameter
-            color: SPARK_COLORS[Math.floor(Math.random() * SPARK_COLORS.length)],
-            baseAlpha: 0.42 + Math.random() * 0.22,
+            color: (isLightRef.current
+              ? LIGHT_SPARK_COLORS
+              : DARK_SPARK_COLORS)[Math.floor(Math.random() * 2)],
+            baseAlpha: isLightRef.current
+              ? 0.28 + Math.random() * 0.16
+              : 0.42 + Math.random() * 0.22,
             age: 0,
             maxLife: 500 + Math.random() * 100,
           });
@@ -197,8 +210,9 @@ export default function CursorAuraOverlay() {
         ref={auraRef}
         className="pointer-events-none fixed left-0 top-0 -ml-[280px] -mt-[280px] h-[560px] w-[560px] rounded-full opacity-0 transition-opacity duration-300"
         style={{
-          background:
-            'radial-gradient(circle, rgba(201, 168, 76, 0.065) 0%, rgba(201, 168, 76, 0.022) 44%, transparent 72%)',
+          background: isLight
+            ? 'radial-gradient(circle, rgba(154, 103, 0, 0.065) 0%, rgba(154, 103, 0, 0.02) 44%, transparent 72%)'
+            : 'radial-gradient(circle, rgba(201, 168, 76, 0.065) 0%, rgba(201, 168, 76, 0.022) 44%, transparent 72%)',
         }}
       />
 

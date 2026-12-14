@@ -10,6 +10,24 @@
     />
     <meta name="theme-color" content="#0A0A0C" />
 
+    <!-- Prevent theme flash on initial paint -->
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('portfolio-theme');
+          var theme = saved === 'light' ? 'light' : 'dark';
+          var root = document.documentElement;
+          root.classList.toggle('light', theme === 'light');
+          root.classList.toggle('dark', theme !== 'light');
+          root.setAttribute('data-theme', theme);
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) {
+            meta.setAttribute('content', theme === 'light' ? '#FAF9F6' : '#0A0A0C');
+          }
+        } catch (e) {}
+      })();
+    </script>
+
     <!-- Favicon -->
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 
@@ -47,7 +65,7 @@
       rel="stylesheet"
     />
   </head>
-  <body class="bg-[#0A0A0C] text-[#EAE8E1] font-sans antialiased selection:bg-[#C9A84C]/25 selection:text-[#EAE8E1]">
+  <body class="bg-[#0A0A0C] text-[#EAE8E1] font-sans antialiased transition-colors duration-300 selection:bg-[#C9A84C]/25 selection:text-[#EAE8E1]">
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

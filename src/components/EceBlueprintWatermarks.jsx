@@ -1,7 +1,15 @@
 import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
+import { useTheme } from '../context/ThemeContext';
 
 export default function EceBlueprintWatermarks({ containerRef }) {
+  const { theme } = useTheme();
+  const isLight = theme === 'light';
   const prefersReducedMotion = useReducedMotion();
+
+  const primaryStroke = isLight ? '#9A6700' : '#C9A84C';
+  const accentStroke = isLight ? '#7D5300' : '#E2C779';
+  const opacityClass = isLight ? 'opacity-[0.075]' : 'opacity-[0.07]';
+  const solderOpacityClass = isLight ? 'opacity-[0.07]' : 'opacity-[0.065]';
 
   const { scrollYProgress } = useScroll({
     target: containerRef,
@@ -25,12 +33,12 @@ export default function EceBlueprintWatermarks({ containerRef }) {
       {/* 1. Digital Multimeter — Outer Right Margin (About zone) */}
       <motion.div
         style={prefersReducedMotion ? undefined : { y: parallaxDownSlow }}
-        className="absolute right-2 top-[5%] w-36 opacity-[0.07] lg:right-5 lg:w-44 xl:right-10 xl:w-48"
+        className={`absolute right-2 top-[5%] w-36 ${opacityClass} lg:right-5 lg:w-44 xl:right-10 xl:w-48`}
       >
         <svg
           viewBox="0 0 180 240"
           fill="none"
-          stroke="#C9A84C"
+          stroke={primaryStroke}
           strokeWidth="1"
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -40,12 +48,12 @@ export default function EceBlueprintWatermarks({ containerRef }) {
           <rect x="34" y="16" width="112" height="178" rx="14" />
           <rect x="42" y="24" width="96" height="162" rx="9" strokeOpacity="0.45" />
           {/* LCD Readout Frame */}
-          <rect x="52" y="34" width="76" height="36" rx="4" stroke="#E2C779" />
+          <rect x="52" y="34" width="76" height="36" rx="4" stroke={accentStroke} />
           <path d="M62 56 H70 M76 56 H84 M92 56 L96 46 L100 56 M106 48 H118" strokeOpacity="0.6" />
           {/* Rotary Selector Dial */}
           <circle cx="90" cy="116" r="28" />
           <circle cx="90" cy="116" r="20" strokeOpacity="0.45" />
-          <line x1="76" y1="102" x2="104" y2="130" stroke="#E2C779" />
+          <line x1="76" y1="102" x2="104" y2="130" stroke={accentStroke} />
           {/* Dial Detent Ticks */}
           <line x1="90" y1="82" x2="90" y2="85" />
           <line x1="114" y1="92" x2="112" y2="94" />
@@ -58,13 +66,13 @@ export default function EceBlueprintWatermarks({ containerRef }) {
           <circle cx="118" cy="168" r="6" />
           {/* Probe Leads */}
           <path d="M62 174 C56 205, 32 215, 22 232" strokeOpacity="0.65" />
-          <path d="M118 174 C126 205, 148 214, 158 232" stroke="#E2C779" strokeOpacity="0.65" />
+          <path d="M118 174 C126 205, 148 214, 158 232" stroke={accentStroke} strokeOpacity="0.65" />
           {/* Animated Continuity / Active Measurement LED */}
           <motion.circle
             cx="120"
             cy="42"
             r="2.2"
-            fill="#E2C779"
+            fill={accentStroke}
             stroke="none"
             animate={prefersReducedMotion ? undefined : { opacity: [0.2, 0.95, 0.2] }}
             transition={pulseTransition}
@@ -75,12 +83,12 @@ export default function EceBlueprintWatermarks({ containerRef }) {
       {/* 2. Oscilloscope CRT / Grid Trace — Outer Left Margin (Projects zone) */}
       <motion.div
         style={prefersReducedMotion ? undefined : { y: parallaxUpSlow }}
-        className="absolute left-2 top-[29%] w-40 opacity-[0.07] lg:left-5 lg:w-48 xl:left-10 xl:w-56"
+        className={`absolute left-2 top-[29%] w-40 ${opacityClass} lg:left-5 lg:w-48 xl:left-10 xl:w-56`}
       >
         <svg
           viewBox="0 0 220 170"
           fill="none"
-          stroke="#C9A84C"
+          stroke={primaryStroke}
           strokeWidth="1"
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -89,7 +97,7 @@ export default function EceBlueprintWatermarks({ containerRef }) {
           {/* Instrument Chassis */}
           <rect x="12" y="14" width="196" height="136" rx="10" />
           {/* CRT Screen Frame + Reticle */}
-          <rect x="24" y="28" width="114" height="92" rx="6" stroke="#E2C779" />
+          <rect x="24" y="28" width="114" height="92" rx="6" stroke={accentStroke} />
           <g strokeOpacity="0.35" strokeDasharray="2 3">
             <line x1="24" y1="51" x2="138" y2="51" />
             <line x1="24" y1="74" x2="138" y2="74" />
@@ -101,7 +109,7 @@ export default function EceBlueprintWatermarks({ containerRef }) {
           {/* Sine Trace Inside CRT */}
           <path
             d="M28 74 C40 42, 52 42, 64 74 C76 106, 88 106, 100 74 C112 42, 124 42, 134 74"
-            stroke="#E2C779"
+            stroke={accentStroke}
             strokeWidth="1.2"
           />
           {/* Control Dials & Trigger Knobs */}
@@ -119,7 +127,7 @@ export default function EceBlueprintWatermarks({ containerRef }) {
             cx="152"
             cy="30"
             r="2.2"
-            fill="#E2C779"
+            fill={accentStroke}
             stroke="none"
             animate={prefersReducedMotion ? undefined : { opacity: [0.25, 0.95, 0.25] }}
             transition={{ ...pulseTransition, delay: 0.9 }}
@@ -130,12 +138,12 @@ export default function EceBlueprintWatermarks({ containerRef }) {
       {/* 3. Precision Soldering Iron & Probe — Outer Right Margin (Achievements / Experience zone) */}
       <motion.div
         style={prefersReducedMotion ? undefined : { y: parallaxDownMid }}
-        className="absolute right-2 top-[56%] w-36 opacity-[0.065] lg:right-6 lg:w-44 xl:right-12 xl:w-48"
+        className={`absolute right-2 top-[56%] w-36 ${solderOpacityClass} lg:right-6 lg:w-44 xl:right-12 xl:w-48`}
       >
         <svg
           viewBox="0 0 180 210"
           fill="none"
-          stroke="#C9A84C"
+          stroke={primaryStroke}
           strokeWidth="1"
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -148,11 +156,11 @@ export default function EceBlueprintWatermarks({ containerRef }) {
             <line x1="76" y1="104" x2="98" y2="104" strokeOpacity="0.45" />
             <line x1="76" y1="112" x2="98" y2="112" strokeOpacity="0.45" />
             {/* Collar Ring */}
-            <rect x="79" y="78" width="16" height="10" rx="2" stroke="#E2C779" />
+            <rect x="79" y="78" width="16" height="10" rx="2" stroke={accentStroke} />
             {/* Heating Barrel */}
             <rect x="83" y="42" width="8" height="36" rx="1.5" />
             {/* Fine Conical Tip */}
-            <path d="M84 42 L87 22 L90 42 Z" stroke="#E2C779" />
+            <path d="M84 42 L87 22 L90 42 Z" stroke={accentStroke} />
             {/* Strain Relief Boot */}
             <path d="M82 160 L84 176 H90 L92 160" strokeOpacity="0.65" />
           </g>
@@ -163,7 +171,7 @@ export default function EceBlueprintWatermarks({ containerRef }) {
             cx="47"
             cy="35"
             r="2.4"
-            fill="#E2C779"
+            fill={accentStroke}
             stroke="none"
             animate={prefersReducedMotion ? undefined : { opacity: [0.15, 0.9, 0.15] }}
             transition={{ ...pulseTransition, delay: 1.5 }}
@@ -174,22 +182,22 @@ export default function EceBlueprintWatermarks({ containerRef }) {
       {/* 4. QFP Microcontroller IC & Circuit Nodes — Outer Left Margin (Experience / Contact zone) */}
       <motion.div
         style={prefersReducedMotion ? undefined : { y: parallaxUpMid }}
-        className="absolute left-2 top-[79%] w-40 opacity-[0.07] lg:left-5 lg:w-48 xl:left-10 xl:w-52"
+        className={`absolute left-2 top-[79%] w-40 ${opacityClass} lg:left-5 lg:w-48 xl:left-10 xl:w-52`}
       >
         <svg
           viewBox="0 0 200 200"
           fill="none"
-          stroke="#C9A84C"
+          stroke={primaryStroke}
           strokeWidth="1"
           strokeLinecap="round"
           strokeLinejoin="round"
           className="h-auto w-full"
         >
           {/* QFP Package */}
-          <rect x="58" y="58" width="84" height="84" rx="6" stroke="#E2C779" />
+          <rect x="58" y="58" width="84" height="84" rx="6" stroke={accentStroke} />
           <rect x="68" y="68" width="64" height="64" rx="3" strokeOpacity="0.4" />
           {/* Pin-1 Index */}
-          <circle cx="75" cy="75" r="2.5" stroke="#E2C779" />
+          <circle cx="75" cy="75" r="2.5" stroke={accentStroke} />
 
           {/* Top & Bottom Pins */}
           {[74, 86, 98, 110, 122].map((pos) => (
@@ -224,7 +232,7 @@ export default function EceBlueprintWatermarks({ containerRef }) {
             cx="100"
             cy="100"
             r="2.4"
-            fill="#E2C779"
+            fill={accentStroke}
             stroke="none"
             animate={prefersReducedMotion ? undefined : { opacity: [0.2, 0.95, 0.2] }}
             transition={{ ...pulseTransition, delay: 2.1 }}

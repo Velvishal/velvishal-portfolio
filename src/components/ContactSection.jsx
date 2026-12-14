@@ -9,11 +9,14 @@ import {
   Terminal,
 } from 'lucide-react';
 import { CONTACT_CONFIG } from '../data/contact';
+import { useTheme } from '../context/ThemeContext';
 import GitHubIcon from './GitHubIcon';
 import LinkedInIcon from './LinkedInIcon';
 import SpotlightCard from './SpotlightCard';
 
 export default function ContactSection() {
+  const { theme } = useTheme();
+  const isLight = theme === 'light';
   const [copied, setCopied] = useState(false);
 
   const handleCopyEmail = async (e) => {
@@ -91,7 +94,11 @@ export default function ContactSection() {
                   window.location.href = CONTACT_CONFIG.emailMailto;
                 }
               }}
-              className="group flex h-full cursor-pointer flex-col justify-between rounded-lg !border-[rgba(226,199,121,0.34)] bg-[linear-gradient(155deg,rgba(201,168,76,0.09)_0%,#121215_58%)] p-6 shadow-[0_0_28px_-14px_rgba(201,168,76,0.22)] focus:outline-none focus-visible:ring-1 focus-visible:ring-[#C9A84C]"
+              className={`group flex h-full cursor-pointer flex-col justify-between rounded-lg p-6 focus:outline-none focus-visible:ring-1 focus-visible:ring-[#C9A84C] ${
+                isLight
+                  ? '!border-[#9A6700]/40 bg-[linear-gradient(155deg,#FDF6E7_0%,#FFFFFF_62%)] shadow-[0_10px_28px_-14px_rgba(154,103,0,0.16)]'
+                  : '!border-[rgba(226,199,121,0.34)] bg-[linear-gradient(155deg,rgba(201,168,76,0.09)_0%,#121215_58%)] shadow-[0_0_28px_-14px_rgba(201,168,76,0.22)]'
+              }`}
             >
               <div>
                 <div className="mb-5 flex items-center justify-between">

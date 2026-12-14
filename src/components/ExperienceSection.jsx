@@ -15,6 +15,7 @@ import {
   Wrench,
 } from 'lucide-react';
 import { CERTIFICATIONS, INTERNSHIPS } from '../data/experience';
+import { useTheme } from '../context/ThemeContext';
 import SpotlightCard from './SpotlightCard';
 
 const CERT_ICONS = {
@@ -33,6 +34,8 @@ export default function ExperienceSection({
   internships = INTERNSHIPS,
   onViewCertificate,
 }) {
+  const { theme } = useTheme();
+  const isLight = theme === 'light';
   return (
     <motion.section
       id="experience"
@@ -80,7 +83,11 @@ export default function ExperienceSection({
             {/* Vertical Brushed-Gold Timeline Line */}
             <span
               aria-hidden="true"
-              className="absolute bottom-2 left-2.5 top-2 w-px bg-gradient-to-b from-[#C9A84C]/45 via-[rgba(201,168,76,0.28)] to-transparent sm:left-3.5"
+              className={`absolute bottom-2 left-2.5 top-2 w-px sm:left-3.5 ${
+                isLight
+                  ? 'bg-gradient-to-b from-[#9A6700]/55 via-[#9A6700]/25 to-transparent'
+                  : 'bg-gradient-to-b from-[#C9A84C]/45 via-[rgba(201,168,76,0.28)] to-transparent'
+              }`}
             />
 
             <div className="space-y-6">
@@ -100,9 +107,17 @@ export default function ExperienceSection({
                   {/* Glowing Gold Milestone Node */}
                   <span
                     aria-hidden="true"
-                    className="absolute -left-[23px] top-6 flex h-3.5 w-3.5 items-center justify-center rounded-full border border-[#E2C779]/80 bg-[#0A0A0C] shadow-[0_0_12px_rgba(201,168,76,0.45)] sm:-left-[31px]"
+                    className={`absolute -left-[23px] top-6 flex h-3.5 w-3.5 items-center justify-center rounded-full border sm:-left-[31px] ${
+                      isLight
+                        ? 'border-[#9A6700] bg-[#FAF9F6] shadow-[0_0_10px_rgba(154,103,0,0.28)]'
+                        : 'border-[#E2C779]/80 bg-[#0A0A0C] shadow-[0_0_12px_rgba(201,168,76,0.45)]'
+                    }`}
                   >
-                    <span className="h-1.5 w-1.5 rounded-full bg-[#E2C779]" />
+                    <span
+                      className={`h-1.5 w-1.5 rounded-full ${
+                        isLight ? 'bg-[#9A6700]' : 'bg-[#E2C779]'
+                      }`}
+                    />
                   </span>
 
                   <SpotlightCard className="rounded-lg p-5 sm:p-7">

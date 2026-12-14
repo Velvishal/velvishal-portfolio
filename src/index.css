@@ -33,6 +33,7 @@ html {
   scroll-padding-top: 5.75rem;
   scrollbar-width: thin;
   scrollbar-color: rgba(201, 168, 76, 0.32) #0A0A0C;
+  transition: background-color 300ms ease, color 300ms ease;
 }
 
 body {
@@ -41,6 +42,7 @@ body {
   color: var(--color-text);
   font-family: var(--font-sans);
   overflow-x: clip;
+  transition: background-color 300ms ease, color 300ms ease;
 }
 
 /* Faint architectural PCB trace & via grid (< 6% opacity) */
@@ -131,4 +133,189 @@ body {
 
 ::-webkit-scrollbar-thumb:hover {
   background-color: rgba(226, 199, 121, 0.58);
+}
+
+/* ============================================================================
+   LIGHT MODE — EDITORIAL ALABASTER & ANTIQUE GOLD
+   ============================================================================ */
+html.light {
+  --color-bg: #FAF9F6;
+  --color-surface: #FFFFFF;
+  --color-surface-hover: #F5F2EB;
+  --color-accent: #9A6700;
+  --color-gold-soft: #B47B00;
+  --color-text: #141416;
+  --color-muted: #4B5563;
+  --border-subtle: #E5E0D5;
+  --border-hover: rgba(154, 103, 0, 0.45);
+  scrollbar-color: rgba(154, 103, 0, 0.32) #FAF9F6;
+}
+
+html.light ::-webkit-scrollbar-track {
+  background: #FAF9F6;
+}
+
+html.light ::-webkit-scrollbar-thumb {
+  background-color: rgba(154, 103, 0, 0.32);
+  border-color: #FAF9F6;
+}
+
+html.light ::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(154, 103, 0, 0.55);
+}
+
+html.light .pcb-grid-bg {
+  background-color: #FAF9F6;
+  background-image:
+    radial-gradient(ellipse 65% 40% at 50% 0%, rgba(154, 103, 0, 0.045), transparent 70%),
+    radial-gradient(circle at 1px 1px, rgba(154, 103, 0, 0.08) 1px, transparent 0),
+    linear-gradient(to right, rgba(20, 20, 22, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(20, 20, 22, 0.05) 1px, transparent 1px);
+  background-size: 100% 100%, 112px 112px, 28px 28px, 28px 28px;
+}
+
+html.light .spotlight-card {
+  background-color: #FFFFFF;
+  border-color: #E5E0D5;
+  box-shadow: 0 4px 20px -8px rgba(20, 20, 22, 0.07);
+}
+
+html.light .spotlight-card::before {
+  background: radial-gradient(
+    420px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+    rgba(154, 103, 0, 0.065),
+    transparent 65%
+  );
+}
+
+html.light .spotlight-card:hover {
+  background-color: #FFFFFF;
+  border-color: rgba(154, 103, 0, 0.45);
+  box-shadow: 0 14px 32px -14px rgba(154, 103, 0, 0.16);
+}
+
+/* Primary & Surface Backgrounds */
+html.light .bg-\[\#0A0A0C\],
+html.light .bg-\[\#0A0A0C\]\/90,
+html.light .bg-\[\#0A0A0C\]\/92,
+html.light .bg-\[\#0A0A0C\]\/95 {
+  background-color: #FAF9F6;
+}
+
+html.light .bg-\[\#0A0A0C\]\/85 {
+  background-color: rgba(250, 249, 246, 0.88);
+}
+
+html.light .bg-\[\#121215\],
+html.light .bg-\[\#121215\]\/90,
+html.light .bg-\[\#121215\]\/85,
+html.light .bg-\[\#121215\]\/70,
+html.light .bg-\[\#151519\] {
+  background-color: #FFFFFF;
+}
+
+html.light .bg-\[\#18181D\],
+html.light .hover\:bg-\[\#18181D\]:hover,
+html.light .hover\:bg-\[\#121215\]\/80:hover {
+  background-color: #F5F2EB;
+}
+
+/* Primary Headings & Body Text */
+html.light .text-\[\#EAE8E1\],
+html.light .text-\[\#EAE8E1\]\/90,
+html.light .text-\[\#EAE8E1\]\/85,
+html.light .text-\[\#F6F1E5\],
+html.light .text-\[\#F5F2EB\],
+html.light .text-\[\#F5F1E6\],
+html.light .hover\:text-\[\#EAE8E1\]:hover,
+html.light .hover\:text-\[\#FFF8E7\]:hover {
+  color: #141416;
+}
+
+html.light .text-\[\#96948C\],
+html.light .text-\[\#96948C\]\/80,
+html.light .text-\[\#ABA79E\],
+html.light .text-\[\#C2BEB4\] {
+  color: #4B5563;
+}
+
+/* Antique Gold Accent & Champagne Pill Backgrounds */
+html.light .text-\[\#C9A84C\],
+html.light .text-\[\#C9A84C\]\/85,
+html.light .text-\[\#E2C779\],
+html.light .text-\[\#F5E1A4\],
+html.light .text-\[\#F8E7B5\],
+html.light .hover\:text-\[\#E2C779\]:hover,
+html.light .group-hover\:text-\[\#E2C779\]:is(:where(.group):hover *) {
+  color: #9A6700;
+}
+
+html.light .bg-\[\#C9A84C\] {
+  background-color: #9A6700;
+  color: #FFFFFF;
+}
+
+html.light .text-\[\#0A0A0C\] {
+  color: #FFFFFF;
+}
+
+html.light .hover\:bg-\[\#E2C779\]:hover {
+  background-color: #7D5300;
+}
+
+html.light .bg-\[\#C9A84C\]\/10,
+html.light .bg-\[\#C9A84C\]\/12,
+html.light .bg-\[\#C9A84C\]\/16,
+html.light .bg-\[\#C9A84C\]\/18,
+html.light .bg-\[\#C9A84C\]\/20 {
+  background-color: #FDF6E7;
+}
+
+/* Subtle Warm Borders */
+html.light .border-\[rgba\(201\,168\,76\,0\.1\)\],
+html.light .border-\[rgba\(201\,168\,76\,0\.12\)\],
+html.light .border-\[rgba\(201\,168\,76\,0\.14\)\],
+html.light .border-\[rgba\(201\,168\,76\,0\.16\)\],
+html.light .border-\[rgba\(201\,168\,76\,0\.18\)\],
+html.light .border-\[rgba\(201\,168\,76\,0\.2\)\],
+html.light .border-\[rgba\(201\,168\,76\,0\.22\)\],
+html.light .border-\[rgba\(201\,168\,76\,0\.24\)\],
+html.light .border-\[rgba\(201\,168\,76\,0\.25\)\],
+html.light .border-\[rgba\(201\,168\,76\,0\.26\)\],
+html.light .border-\[rgba\(201\,168\,76\,0\.28\)\],
+html.light .border-\[rgba\(201\,168\,76\,0\.3\)\] {
+  border-color: #E5E0D5;
+}
+
+html.light .border-\[rgba\(201\,168\,76\,0\.34\)\],
+html.light .border-\[rgba\(201\,168\,76\,0\.35\)\],
+html.light .border-\[\#C9A84C\]\/35,
+html.light .border-\[\#C9A84C\]\/65,
+html.light .border-\[\#E2C779\]\/50,
+html.light .border-\[\#E2C779\]\/55,
+html.light .border-\[\#E2C779\]\/60,
+html.light .border-\[\#E2C779\]\/65,
+html.light .hover\:border-\[\#E2C779\]:hover,
+html.light .hover\:border-\[\#C9A84C\]\/65:hover,
+html.light .hover\:border-\[\#C9A84C\]\/55:hover {
+  border-color: rgba(154, 103, 0, 0.45);
+}
+
+html.light .divide-\[rgba\(201\,168\,76\,0\.08\)\] > :not(:last-child) {
+  border-color: #E5E0D5;
+}
+
+/* Modal Backdrops in Light Mode */
+html.light .fixed.inset-0.bg-\[\#0A0A0C\]\/85 {
+  background-color: rgba(20, 20, 22, 0.42);
+}
+
+/* Smooth transition across theme changes */
+html.light header,
+html.light section,
+html.light footer,
+html.light nav a {
+  transition-property: background-color, border-color, color, box-shadow;
+  transition-duration: 300ms;
+  transition-timing-function: ease-out;
 }

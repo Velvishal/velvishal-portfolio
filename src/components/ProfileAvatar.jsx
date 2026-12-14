@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
+import { useTheme } from '../context/ThemeContext';
 
 const AVATAR_SPRING = {
   type: 'spring',
@@ -10,14 +11,21 @@ const AVATAR_SPRING = {
 
 const PROFILE_SOURCES = ['/profile.jpeg', '/profile.jpg'];
 
-const ORBIT_CONIC_GRADIENT =
+const DARK_ORBIT_GRADIENT =
   'conic-gradient(from 0deg, rgba(201, 168, 76, 0.14) 0deg, rgba(201, 168, 76, 0.14) 235deg, #C9A84C 288deg, #E2C779 318deg, #C9A84C 342deg, rgba(201, 168, 76, 0.14) 360deg)';
 
+const LIGHT_ORBIT_GRADIENT =
+  'conic-gradient(from 0deg, rgba(154, 103, 0, 0.16) 0deg, rgba(154, 103, 0, 0.16) 235deg, #9A6700 288deg, #C9A84C 318deg, #9A6700 342deg, rgba(154, 103, 0, 0.16) 360deg)';
+
 export default function ProfileAvatar({ variant = 'hero' }) {
+  const { theme } = useTheme();
+  const isLight = theme === 'light';
+
   const [sourceIndex, setSourceIndex] = useState(0);
   const [showFallback, setShowFallback] = useState(false);
 
   const isHero = variant === 'hero';
+  const orbitGradient = isLight ? LIGHT_ORBIT_GRADIENT : DARK_ORBIT_GRADIENT;
 
   const handleImgError = () => {
     if (sourceIndex < PROFILE_SOURCES.length - 1) {
@@ -47,7 +55,7 @@ export default function ProfileAvatar({ variant = 'hero' }) {
         >
           <span
             className="h-[185%] w-[185%] shrink-0 animate-orbit-gold"
-            style={{ background: ORBIT_CONIC_GRADIENT }}
+            style={{ background: orbitGradient }}
           />
         </span>
       )}
@@ -56,7 +64,11 @@ export default function ProfileAvatar({ variant = 'hero' }) {
       {isHero && (
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute -inset-1.5 rounded-[calc(1.5rem+6px)] border border-[#C9A84C]/22 transition-colors duration-250 ease-out group-hover/avatar:border-[#C9A84C]/35"
+          className={`pointer-events-none absolute -inset-1.5 rounded-[calc(1.5rem+6px)] border transition-colors duration-250 ease-out ${
+            isLight
+              ? 'border-[#9A6700]/28 group-hover/avatar:border-[#9A6700]/45'
+              : 'border-[#C9A84C]/22 group-hover/avatar:border-[#C9A84C]/35'
+          }`}
         />
       )}
 
@@ -65,7 +77,11 @@ export default function ProfileAvatar({ variant = 'hero' }) {
         className={
           isHero
             ? 'relative h-full w-full overflow-hidden rounded-3xl p-[1.5px]'
-            : 'relative h-full w-full overflow-hidden rounded-full border border-[#C9A84C]/70 bg-[#121215] shadow-[0_0_12px_rgba(201,168,76,0.18)]'
+            : `relative h-full w-full overflow-hidden rounded-full border ${
+                isLight
+                  ? 'border-[#9A6700]/65 bg-[#FFFFFF] shadow-[0_2px_10px_rgba(154,103,0,0.16)]'
+                  : 'border-[#C9A84C]/70 bg-[#121215] shadow-[0_0_12px_rgba(201,168,76,0.18)]'
+              }`
         }
       >
         {/* Rotating conic-gradient border gleam layer behind photo (hero only) */}
@@ -76,7 +92,7 @@ export default function ProfileAvatar({ variant = 'hero' }) {
           >
             <span
               className="h-[175%] w-[175%] shrink-0 animate-orbit-gold"
-              style={{ background: ORBIT_CONIC_GRADIENT }}
+              style={{ background: orbitGradient }}
             />
           </span>
         )}
@@ -85,8 +101,12 @@ export default function ProfileAvatar({ variant = 'hero' }) {
         <div
           className={
             isHero
-              ? 'relative z-10 h-full w-full overflow-hidden rounded-[calc(1.5rem-1.5px)] bg-[#121215]'
-              : 'relative z-10 h-full w-full overflow-hidden rounded-full bg-[#121215]'
+              ? `relative z-10 h-full w-full overflow-hidden rounded-[calc(1.5rem-1.5px)] ${
+                  isLight ? 'bg-[#FFFFFF]' : 'bg-[#121215]'
+                }`
+              : `relative z-10 h-full w-full overflow-hidden rounded-full ${
+                  isLight ? 'bg-[#FFFFFF]' : 'bg-[#121215]'
+                }`
           }
         >
           {!showFallback ? (
@@ -98,18 +118,28 @@ export default function ProfileAvatar({ variant = 'hero' }) {
               draggable={false}
             />
           ) : (
-            <div className="flex h-full w-full items-center justify-center bg-[#121215] font-display font-semibold tracking-wider text-[#E2C779]">
+            <div
+              className={`flex h-full w-full items-center justify-center font-display font-semibold tracking-wider ${
+                isLight
+                  ? 'bg-[#FDF6E7] text-[#9A6700]'
+                  : 'bg-[#121215] text-[#E2C779]'
+              }`}
+            >
               <span className={isHero ? 'text-4xl' : 'text-xs'}>VS</span>
             </div>
           )}
 
-          {/* Subtle dark inner-edge vignette for seamless obsidian blend */}
+          {/* Subtle inner-edge vignette */}
           <span
             aria-hidden="true"
             className={
               isHero
-                ? 'pointer-events-none absolute inset-0 rounded-[calc(1.5rem-1.5px)] bg-gradient-to-t from-[#0A0A0C]/45 via-transparent to-[#0A0A0C]/15 shadow-[inset_0_0_24px_rgba(10,10,12,0.55)]'
-                : 'pointer-events-none absolute inset-0 rounded-full shadow-[inset_0_0_10px_rgba(10,10,12,0.45)]'
+                ? isLight
+                  ? 'pointer-events-none absolute inset-0 rounded-[calc(1.5rem-1.5px)] shadow-[inset_0_0_18px_rgba(20,20,22,0.16)]'
+                  : 'pointer-events-none absolute inset-0 rounded-[calc(1.5rem-1.5px)] bg-gradient-to-t from-[#0A0A0C]/45 via-transparent to-[#0A0A0C]/15 shadow-[inset_0_0_24px_rgba(10,10,12,0.55)]'
+                : isLight
+                  ? 'pointer-events-none absolute inset-0 rounded-full shadow-[inset_0_0_6px_rgba(20,20,22,0.12)]'
+                  : 'pointer-events-none absolute inset-0 rounded-full shadow-[inset_0_0_10px_rgba(10,10,12,0.45)]'
             }
           />
         </div>

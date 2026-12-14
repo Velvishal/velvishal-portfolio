@@ -9,6 +9,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { PROJECT_INQUIRY_MAILTO } from '../config/contact';
+import { useTheme } from '../context/ThemeContext';
 import HeroBackdrop from './HeroBackdrop';
 import ProfileAvatar from './ProfileAvatar';
 
@@ -24,6 +25,8 @@ export default function HeroSection({
   onExploreProjects,
   onOpenResume,
 }) {
+  const { theme } = useTheme();
+  const isLight = theme === 'light';
   return (
     <section
       id="home"
@@ -53,8 +56,14 @@ export default function HeroSection({
             <span>Hardware &amp; Systems Architecture</span>
           </div>
 
-          {/* Name — Brushed Ivory-to-Champagne-Gold Metallic Signature */}
-          <h1 className="mt-4 bg-[linear-gradient(105deg,#FFFDF7_0%,#F2E2B6_35%,#FFF8E4_50%,#D4B66A_72%,#F2E2B6_100%)] bg-[length:200%_auto] bg-[position:0%_50%] bg-clip-text font-display text-3xl font-bold tracking-[0.06em] text-transparent drop-shadow-[0_0_22px_rgba(201,168,76,0.16)] transition-[background-position] duration-1000 ease-out hover:bg-[position:100%_50%] sm:text-5xl sm:tracking-[0.08em] lg:text-6xl lg:leading-[1.06]">
+          {/* Name — Brushed Metallic Signature */}
+          <h1
+            className={`mt-4 bg-[length:200%_auto] bg-[position:0%_50%] bg-clip-text font-display text-3xl font-bold tracking-[0.06em] text-transparent transition-[background-position] duration-1000 ease-out hover:bg-[position:100%_50%] sm:text-5xl sm:tracking-[0.08em] lg:text-6xl lg:leading-[1.06] ${
+              isLight
+                ? 'bg-[linear-gradient(105deg,#141416_0%,#4A3408_40%,#9A6700_58%,#141416_100%)] drop-shadow-[0_2px_12px_rgba(154,103,0,0.12)]'
+                : 'bg-[linear-gradient(105deg,#FFFDF7_0%,#F2E2B6_35%,#FFF8E4_50%,#D4B66A_72%,#F2E2B6_100%)] drop-shadow-[0_0_22px_rgba(201,168,76,0.16)]'
+            }`}
+          >
             VELVISHAL SATHYA
           </h1>
 
@@ -105,14 +114,22 @@ export default function HeroSection({
 
             <a
               href={PROJECT_INQUIRY_MAILTO}
-              className="group relative inline-flex min-h-[44px] w-full items-center justify-center gap-2.5 overflow-hidden rounded-xl border border-[#E2C779]/55 bg-gradient-to-r from-[#2A200E]/95 via-[#352711]/95 to-[#261D0D]/95 px-6 py-3.5 font-display text-sm font-semibold text-[#F5E1A4] shadow-[0_0_16px_rgba(201,168,76,0.22),inset_0_1px_0_rgba(245,225,164,0.18)] transition-all duration-300 hover:-translate-y-0.5 hover:border-[#F0D78C] hover:from-[#3A2C13] hover:to-[#473517] hover:text-[#FFF5D6] hover:shadow-[0_0_26px_rgba(226,199,121,0.38),inset_0_1px_0_rgba(255,245,214,0.3)] active:translate-y-0 sm:w-auto sm:text-[15px]"
+              className={`group relative inline-flex min-h-[44px] w-full items-center justify-center gap-2.5 overflow-hidden rounded-xl border px-6 py-3.5 font-display text-sm font-semibold transition-all duration-300 hover:-translate-y-0.5 active:translate-y-0 sm:w-auto sm:text-[15px] ${
+                isLight
+                  ? 'border-[#9A6700]/60 bg-gradient-to-r from-[#FDF6E7] via-[#F8EBC7] to-[#FDF6E7] text-[#7D5300] shadow-[0_2px_12px_rgba(154,103,0,0.14)] hover:border-[#9A6700] hover:from-[#F8EBC7] hover:to-[#F2DFAD] hover:text-[#5E3E00] hover:shadow-[0_6px_20px_rgba(154,103,0,0.22)]'
+                  : 'border-[#E2C779]/55 bg-gradient-to-r from-[#2A200E]/95 via-[#352711]/95 to-[#261D0D]/95 text-[#F5E1A4] shadow-[0_0_16px_rgba(201,168,76,0.22),inset_0_1px_0_rgba(245,225,164,0.18)] hover:border-[#F0D78C] hover:from-[#3A2C13] hover:to-[#473517] hover:text-[#FFF5D6] hover:shadow-[0_0_26px_rgba(226,199,121,0.38),inset_0_1px_0_rgba(255,245,214,0.3)]'
+              }`}
             >
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0 -translate-x-full skew-x-[-20deg] bg-gradient-to-r from-transparent via-white/15 to-transparent transition-transform duration-500 ease-out group-hover:translate-x-[140%]"
+                className="pointer-events-none absolute inset-0 -translate-x-full skew-x-[-20deg] bg-gradient-to-r from-transparent via-white/20 to-transparent transition-transform duration-500 ease-out group-hover:translate-x-[140%]"
               />
               <Send
-                className="relative z-10 h-4 w-4 text-[#F5E1A4] transition-colors duration-300 group-hover:text-[#FFF5D6]"
+                className={`relative z-10 h-4 w-4 transition-colors duration-300 ${
+                  isLight
+                    ? 'text-[#9A6700] group-hover:text-[#5E3E00]'
+                    : 'text-[#F5E1A4] group-hover:text-[#FFF5D6]'
+                }`}
                 strokeWidth={1.9}
               />
               <span className="relative z-10">Request Project</span>
@@ -121,14 +138,22 @@ export default function HeroSection({
             <button
               type="button"
               onClick={onOpenResume}
-              className="group relative inline-flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2.5 overflow-hidden rounded-xl border border-[#E8DFC8]/45 bg-gradient-to-r from-[#1E1D1A]/95 to-[#27241D]/95 px-6 py-3.5 font-display text-sm font-semibold text-[#F5F1E6] shadow-[0_0_14px_rgba(232,223,200,0.14),inset_0_1px_0_rgba(255,255,255,0.14)] backdrop-blur-md transition-all duration-300 hover:-translate-y-0.5 hover:border-[#E2C779]/80 hover:bg-[#2E2A20] hover:from-[#2E2A20] hover:to-[#2E2A20] hover:text-white hover:shadow-[0_0_24px_rgba(226,199,121,0.3),inset_0_1px_0_rgba(255,255,255,0.24)] active:translate-y-0 sm:w-auto sm:text-[15px]"
+              className={`group relative inline-flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2.5 overflow-hidden rounded-xl border px-6 py-3.5 font-display text-sm font-semibold backdrop-blur-md transition-all duration-300 hover:-translate-y-0.5 active:translate-y-0 sm:w-auto sm:text-[15px] ${
+                isLight
+                  ? 'border-[#D6CFC2] bg-gradient-to-r from-[#FFFFFF] to-[#F7F4EC] text-[#141416] shadow-[0_2px_10px_rgba(20,20,22,0.06)] hover:border-[#9A6700]/75 hover:from-[#FFFFFF] hover:to-[#FDF6E7] hover:text-[#9A6700] hover:shadow-[0_4px_16px_rgba(154,103,0,0.14)]'
+                  : 'border-[#E8DFC8]/45 bg-gradient-to-r from-[#1E1D1A]/95 to-[#27241D]/95 text-[#F5F1E6] shadow-[0_0_14px_rgba(232,223,200,0.14),inset_0_1px_0_rgba(255,255,255,0.14)] hover:border-[#E2C779]/80 hover:bg-[#2E2A20] hover:from-[#2E2A20] hover:to-[#2E2A20] hover:text-white hover:shadow-[0_0_24px_rgba(226,199,121,0.3),inset_0_1px_0_rgba(255,255,255,0.24)]'
+              }`}
             >
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0 -translate-x-full skew-x-[-20deg] bg-gradient-to-r from-transparent via-white/15 to-transparent transition-transform duration-500 ease-out group-hover:translate-x-[140%]"
+                className="pointer-events-none absolute inset-0 -translate-x-full skew-x-[-20deg] bg-gradient-to-r from-transparent via-white/20 to-transparent transition-transform duration-500 ease-out group-hover:translate-x-[140%]"
               />
               <FileText
-                className="relative z-10 h-4 w-4 text-[#E8DFC8] transition-colors duration-300 group-hover:text-white"
+                className={`relative z-10 h-4 w-4 transition-colors duration-300 ${
+                  isLight
+                    ? 'text-[#4B5563] group-hover:text-[#9A6700]'
+                    : 'text-[#E8DFC8] group-hover:text-white'
+                }`}
                 strokeWidth={1.9}
               />
               <span className="relative z-10">View Resume</span>

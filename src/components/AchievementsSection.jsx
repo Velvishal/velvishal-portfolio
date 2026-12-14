@@ -11,6 +11,7 @@ import {
   Trophy,
 } from 'lucide-react';
 import { CONFERENCES, PATENT_SPOTLIGHT } from '../data/achievements';
+import { useTheme } from '../context/ThemeContext';
 import SpotlightCard from './SpotlightCard';
 
 export default function AchievementsSection({
@@ -19,6 +20,8 @@ export default function AchievementsSection({
   onInspectProject,
   onViewCertificate,
 }) {
+  const { theme } = useTheme();
+  const isLight = theme === 'light';
   const [selectedFilterKey, setSelectedFilterKey] = useState('all');
 
   const filterOptions = useMemo(() => {
@@ -86,7 +89,11 @@ export default function AchievementsSection({
           {/* Subtle animated brushed-gold border accent */}
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-[linear-gradient(120deg,rgba(201,168,76,0.22)_0%,rgba(226,199,121,0.58)_50%,rgba(201,168,76,0.2)_100%)] opacity-75"
+            className={`pointer-events-none absolute inset-0 opacity-75 ${
+              isLight
+                ? 'bg-[linear-gradient(120deg,rgba(154,103,0,0.28)_0%,rgba(154,103,0,0.68)_50%,rgba(154,103,0,0.28)_100%)]'
+                : 'bg-[linear-gradient(120deg,rgba(201,168,76,0.22)_0%,rgba(226,199,121,0.58)_50%,rgba(201,168,76,0.2)_100%)]'
+            }`}
           />
 
           <SpotlightCard className="relative z-10 rounded-[11px] border-0 bg-[#121215] p-6 sm:p-8 lg:p-9">
@@ -139,9 +146,16 @@ export default function AchievementsSection({
                       docType: 'patent',
                     })
                   }
-                  className="inline-flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#E2C779]/65 bg-gradient-to-r from-[#2A200E]/90 to-[#1E180B]/90 px-4 py-2 font-mono text-xs font-semibold text-[#F5E1A4] shadow-[0_0_14px_rgba(201,168,76,0.16)] transition-all duration-250 ease-out hover:border-[#F0D78C] hover:text-[#FFF5D6] hover:shadow-[0_0_20px_rgba(226,199,121,0.28)] sm:min-h-0 sm:w-auto"
+                  className={`inline-flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 rounded-xl border px-4 py-2 font-mono text-xs font-semibold transition-all duration-250 ease-out sm:min-h-0 sm:w-auto ${
+                    isLight
+                      ? 'border-[#9A6700]/60 bg-gradient-to-r from-[#FDF6E7] to-[#F7E8C1] text-[#7D5300] shadow-[0_2px_10px_rgba(154,103,0,0.12)] hover:border-[#9A6700] hover:text-[#5E3E00]'
+                      : 'border-[#E2C779]/65 bg-gradient-to-r from-[#2A200E]/90 to-[#1E180B]/90 text-[#F5E1A4] shadow-[0_0_14px_rgba(201,168,76,0.16)] hover:border-[#F0D78C] hover:text-[#FFF5D6] hover:shadow-[0_0_20px_rgba(226,199,121,0.28)]'
+                  }`}
                 >
-                  <FileCheck className="h-3.5 w-3.5 text-[#E2C779]" strokeWidth={1.9} />
+                  <FileCheck
+                    className={`h-3.5 w-3.5 ${isLight ? 'text-[#9A6700]' : 'text-[#E2C779]'}`}
+                    strokeWidth={1.9}
+                  />
                   <span>View Patent Document</span>
                 </button>
 
@@ -229,7 +243,9 @@ export default function AchievementsSection({
                 <SpotlightCard
                   className={`flex h-full flex-col justify-between rounded-lg p-5 sm:p-6 ${
                     item.isBestPaper
-                      ? '!border-[rgba(226,199,121,0.34)] border-t-2 !border-t-[#E2C779]/80 shadow-[0_0_24px_-12px_rgba(201,168,76,0.22)]'
+                      ? isLight
+                        ? '!border-[rgba(154,103,0,0.38)] border-t-2 !border-t-[#9A6700] shadow-[0_10px_28px_-14px_rgba(154,103,0,0.18)]'
+                        : '!border-[rgba(226,199,121,0.34)] border-t-2 !border-t-[#E2C779]/80 shadow-[0_0_24px_-12px_rgba(201,168,76,0.22)]'
                       : ''
                   }`}
                 >
@@ -237,8 +253,17 @@ export default function AchievementsSection({
                     {/* Badges Row */}
                     <div className="mb-4 flex flex-wrap items-center gap-2">
                       {item.isBestPaper && (
-                        <span className="inline-flex items-center gap-1.5 rounded border border-[#E2C779]/60 bg-[#C9A84C]/20 px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#F5E1A4]">
-                          <Trophy className="h-3 w-3 text-[#E2C779]" strokeWidth={2} />
+                        <span
+                          className={`inline-flex items-center gap-1.5 rounded border px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider ${
+                            isLight
+                              ? 'border-[#9A6700]/45 bg-[#FDF6E7] text-[#9A6700]'
+                              : 'border-[#E2C779]/60 bg-[#C9A84C]/20 text-[#F5E1A4]'
+                          }`}
+                        >
+                          <Trophy
+                            className={`h-3 w-3 ${isLight ? 'text-[#9A6700]' : 'text-[#E2C779]'}`}
+                            strokeWidth={2}
+                          />
                           <span>BEST PAPER AWARD</span>
                         </span>
                       )}
