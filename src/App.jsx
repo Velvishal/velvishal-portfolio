@@ -54,10 +54,15 @@ function PublicPortfolio() {
 
   const handleNavigate = useCallback((id) => {
     setActiveTab(id);
-    manualScrollLockUntil.current = Date.now() + 700;
-    const target = document.getElementById(id);
-    if (target) {
-      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    manualScrollLockUntil.current = Date.now() + 850;
+    if (id === 'home') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    const element = document.getElementById(id);
+    if (element) {
+      const y = element.getBoundingClientRect().top + window.scrollY - 80;
+      window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
     }
   }, []);
 

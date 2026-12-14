@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Cpu, FileText, Menu, Send, X } from 'lucide-react';
 import { PROJECT_INQUIRY_MAILTO } from '../config/contact';
@@ -14,10 +14,41 @@ export default function Navbar({
   onOpenResume,
 }) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const scrollTimerRef = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      if (scrollTimerRef.current) {
+        window.clearTimeout(scrollTimerRef.current);
+      }
+    };
+  }, []);
 
   const handleLinkClick = (id) => {
-    setMobileOpen(false);
+    if (mobileOpen) {
+      document.body.style.overflow = '';
+      setMobileOpen(false);
+      if (scrollTimerRef.current) {
+        window.clearTimeout(scrollTimerRef.current);
+      }
+      scrollTimerRef.current = window.setTimeout(() => {
+        onNavigate(id);
+      }, 150);
+      return;
+    }
     onNavigate(id);
+  };
+
+  const handleMobileLinkClick = (e, id) => {
+    e.preventDefault();
+    document.body.style.overflow = '';
+    setMobileOpen(false);
+    if (scrollTimerRef.current) {
+      window.clearTimeout(scrollTimerRef.current);
+    }
+    scrollTimerRef.current = window.setTimeout(() => {
+      onNavigate(id);
+    }, 150);
   };
 
   return (
@@ -150,7 +181,7 @@ export default function Navbar({
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
             transition={TRANSITION}
-            className="overflow-hidden border-t border-[rgba(201,168,76,0.16)] bg-[#0A0A0C]/95 backdrop-blur-md lg:hidden"
+            className="absolute left-0 right-0 top-full max-h-[calc(100dvh-72px)] overflow-y-auto border-t border-[rgba(201,168,76,0.16)] bg-[#0A0A0C]/95 shadow-[0_24px_60px_-15px_rgba(0,0,0,0.85)] backdrop-blur-md lg:hidden"
           >
             <div className="mx-auto flex max-w-7xl flex-col gap-1.5 px-4 py-4 sm:px-6">
               {NAV_SECTIONS.map((section) => {
@@ -159,10 +190,7 @@ export default function Navbar({
                   <a
                     key={section.id}
                     href={`#${section.id}`}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      handleLinkClick(section.id);
-                    }}
+                    onClick={(e) => handleMobileLinkClick(e, section.id)}
                     className={`flex min-h-[48px] items-center justify-between rounded-xl border px-4 py-3 text-base font-medium transition-all duration-250 ease-out ${
                       isActive
                         ? 'border-[#E2C779]/50 bg-[#C9A84C]/16 font-semibold text-[#F8E7B5] shadow-[0_0_16px_rgba(201,168,76,0.12)]'
