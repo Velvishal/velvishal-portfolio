@@ -7,7 +7,7 @@
   --color-accent: #C9A84C;
   --color-gold-soft: #E2C779;
   --color-text: #EAE8E1;
-  --color-muted: #96948C;
+  --color-muted: #D4D4D8;
 
   --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
@@ -21,7 +21,7 @@
   --color-accent: #C9A84C;
   --color-gold-soft: #E2C779;
   --color-text: #EAE8E1;
-  --color-muted: #96948C;
+  --color-muted: #D4D4D8;
   --border-subtle: rgba(201, 168, 76, 0.14);
   --border-hover: rgba(201, 168, 76, 0.34);
 }
@@ -133,6 +133,16 @@ body {
 
 ::-webkit-scrollbar-thumb:hover {
   background-color: rgba(226, 199, 121, 0.58);
+}
+
+/* Dark Mode secondary/muted text contrast boost */
+html:not(.light) .text-\[\#96948C\] {
+  color: #D4D4D8;
+}
+
+html:not(.light) .text-\[\#96948C\]\/80,
+html:not(.light) .text-\[\#ABA79E\] {
+  color: #CBD5E1;
 }
 
 /* ============================================================================

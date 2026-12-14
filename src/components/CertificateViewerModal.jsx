@@ -28,11 +28,12 @@ function normalizeDocument(doc) {
     return {
       title: doc.title,
       subtitle: doc.description,
-      primaryBadge: doc.badge || 'INDIAN PATENT OBTAINED',
+      primaryBadge: doc.badge || 'PATENT PUBLISHED',
       secondaryBadge: 'PATENT DOCUMENT',
-      certificateId: doc.certificateId || null,
+      certificateId: doc.patentNumber || doc.certificateId || 'PATENT_NUMBER_PENDING',
       date: doc.date,
-      venue: 'Government of Tamil Nadu Proposal • Sub-GHz LoRa IIoT',
+      venue:
+        'Patent Published (Indian Patent Journal) • Formally Submitted as a Technical Proposal to the Government of Tamil Nadu',
       certificateImage: doc.certificateImage,
       kind: 'patent',
     };

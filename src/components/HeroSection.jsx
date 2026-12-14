@@ -5,16 +5,14 @@ import {
   BookOpen,
   Cpu,
   FileText,
-  Send,
   ShieldCheck,
 } from 'lucide-react';
-import { PROJECT_INQUIRY_MAILTO } from '../config/contact';
 import { useTheme } from '../context/ThemeContext';
 import HeroBackdrop from './HeroBackdrop';
 import ProfileAvatar from './ProfileAvatar';
 
 const CREDENTIALS = [
-  { label: '1 Indian Patent', icon: ShieldCheck },
+  { label: '1 Patent Published', icon: ShieldCheck },
   { label: '2 Best Paper Awards', icon: Award },
   { label: '4 Conference Papers', icon: BookOpen },
   { label: '7+ Core Builds', icon: Cpu },
@@ -98,47 +96,24 @@ export default function HeroSection({
             })}
           </div>
 
-          {/* 3-Button CTA Row */}
-          <div className="mt-8 flex w-full max-w-md flex-col items-stretch justify-center gap-3 sm:w-auto sm:max-w-none sm:flex-row sm:flex-wrap sm:items-center sm:gap-3.5">
+          {/* 2-Button Side-by-Side CTA Row */}
+          <div className="mt-8 flex w-full max-w-md flex-row items-center justify-center gap-3 sm:w-auto sm:max-w-none sm:gap-3.5">
             <motion.button
               type="button"
               whileHover={{ y: -2, scale: 1.015 }}
               whileTap={{ scale: 0.985 }}
               transition={{ duration: 0.2, ease: 'easeOut' }}
               onClick={onExploreProjects}
-              className="inline-flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#C9A84C] px-6 py-3.5 font-display text-sm font-semibold text-[#0A0A0C] shadow-[0_6px_24px_-6px_rgba(201,168,76,0.4)] transition-colors duration-250 ease-out hover:bg-[#E2C779] sm:w-auto sm:text-[15px]"
+              className="inline-flex min-h-[44px] flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#C9A84C] px-4 py-3 font-display text-sm font-semibold text-[#0A0A0C] shadow-[0_6px_24px_-6px_rgba(201,168,76,0.4)] transition-colors duration-250 ease-out hover:bg-[#E2C779] sm:flex-initial sm:px-6 sm:py-3.5 sm:text-[15px]"
             >
               <span>Explore Projects</span>
-              <ArrowDownRight className="h-4 w-4" strokeWidth={2} />
+              <ArrowDownRight className="h-4 w-4 shrink-0" strokeWidth={2} />
             </motion.button>
-
-            <a
-              href={PROJECT_INQUIRY_MAILTO}
-              className={`group relative inline-flex min-h-[44px] w-full items-center justify-center gap-2.5 overflow-hidden rounded-xl border px-6 py-3.5 font-display text-sm font-semibold transition-all duration-300 hover:-translate-y-0.5 active:translate-y-0 sm:w-auto sm:text-[15px] ${
-                isLight
-                  ? 'border-[#9A6700]/60 bg-gradient-to-r from-[#FDF6E7] via-[#F8EBC7] to-[#FDF6E7] text-[#7D5300] shadow-[0_2px_12px_rgba(154,103,0,0.14)] hover:border-[#9A6700] hover:from-[#F8EBC7] hover:to-[#F2DFAD] hover:text-[#5E3E00] hover:shadow-[0_6px_20px_rgba(154,103,0,0.22)]'
-                  : 'border-[#E2C779]/55 bg-gradient-to-r from-[#2A200E]/95 via-[#352711]/95 to-[#261D0D]/95 text-[#F5E1A4] shadow-[0_0_16px_rgba(201,168,76,0.22),inset_0_1px_0_rgba(245,225,164,0.18)] hover:border-[#F0D78C] hover:from-[#3A2C13] hover:to-[#473517] hover:text-[#FFF5D6] hover:shadow-[0_0_26px_rgba(226,199,121,0.38),inset_0_1px_0_rgba(255,245,214,0.3)]'
-              }`}
-            >
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 -translate-x-full skew-x-[-20deg] bg-gradient-to-r from-transparent via-white/20 to-transparent transition-transform duration-500 ease-out group-hover:translate-x-[140%]"
-              />
-              <Send
-                className={`relative z-10 h-4 w-4 transition-colors duration-300 ${
-                  isLight
-                    ? 'text-[#9A6700] group-hover:text-[#5E3E00]'
-                    : 'text-[#F5E1A4] group-hover:text-[#FFF5D6]'
-                }`}
-                strokeWidth={1.9}
-              />
-              <span className="relative z-10">Request Project</span>
-            </a>
 
             <button
               type="button"
               onClick={onOpenResume}
-              className={`group relative inline-flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2.5 overflow-hidden rounded-xl border px-6 py-3.5 font-display text-sm font-semibold backdrop-blur-md transition-all duration-300 hover:-translate-y-0.5 active:translate-y-0 sm:w-auto sm:text-[15px] ${
+              className={`group relative inline-flex min-h-[44px] flex-1 cursor-pointer items-center justify-center gap-2 overflow-hidden rounded-xl border px-4 py-3 font-display text-sm font-semibold backdrop-blur-md transition-all duration-300 hover:-translate-y-0.5 active:translate-y-0 sm:flex-initial sm:gap-2.5 sm:px-6 sm:py-3.5 sm:text-[15px] ${
                 isLight
                   ? 'border-[#D6CFC2] bg-gradient-to-r from-[#FFFFFF] to-[#F7F4EC] text-[#141416] shadow-[0_2px_10px_rgba(20,20,22,0.06)] hover:border-[#9A6700]/75 hover:from-[#FFFFFF] hover:to-[#FDF6E7] hover:text-[#9A6700] hover:shadow-[0_4px_16px_rgba(154,103,0,0.14)]'
                   : 'border-[#E8DFC8]/45 bg-gradient-to-r from-[#1E1D1A]/95 to-[#27241D]/95 text-[#F5F1E6] shadow-[0_0_14px_rgba(232,223,200,0.14),inset_0_1px_0_rgba(255,255,255,0.14)] hover:border-[#E2C779]/80 hover:bg-[#2E2A20] hover:from-[#2E2A20] hover:to-[#2E2A20] hover:text-white hover:shadow-[0_0_24px_rgba(226,199,121,0.3),inset_0_1px_0_rgba(255,255,255,0.24)]'
@@ -149,7 +124,7 @@ export default function HeroSection({
                 className="pointer-events-none absolute inset-0 -translate-x-full skew-x-[-20deg] bg-gradient-to-r from-transparent via-white/20 to-transparent transition-transform duration-500 ease-out group-hover:translate-x-[140%]"
               />
               <FileText
-                className={`relative z-10 h-4 w-4 transition-colors duration-300 ${
+                className={`relative z-10 h-4 w-4 shrink-0 transition-colors duration-300 ${
                   isLight
                     ? 'text-[#4B5563] group-hover:text-[#9A6700]'
                     : 'text-[#E8DFC8] group-hover:text-white'

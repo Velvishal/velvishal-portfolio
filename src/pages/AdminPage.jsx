@@ -65,12 +65,14 @@ export default function AdminPage() {
       if (
         err?.code === '42P01' ||
         err?.code === 'PGRST205' ||
+        err?.code === 'PGRST204' ||
         msg.toLowerCase().includes('does not exist') ||
-        msg.toLowerCase().includes('could not find the table')
+        msg.toLowerCase().includes('could not find the table') ||
+        msg.toLowerCase().includes('could not find the')
       ) {
         setNeedsSchemaSetup(true);
         notify(
-          'Database tables not initialized yet. Run schema SQL in Supabase.',
+          'Supabase schema needs update. Run schema SQL in Supabase SQL Editor.',
           'error'
         );
       } else {

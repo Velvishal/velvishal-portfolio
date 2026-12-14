@@ -23,6 +23,7 @@ export function mapDbProjectToUi(row) {
     date: row.date || '',
     category: row.category || 'IoT & Hardware',
     badge: row.badge || 'CORE BUILD',
+    patentNumber: row.patent_number || '',
     domain: row.domain || '',
     summary: row.summary || row.solution || '',
     problem: row.problem || '',
@@ -32,6 +33,8 @@ export function mapDbProjectToUi(row) {
     githubRepo: row.github_repo || 'https://github.com/Velvishal',
     defaultBranch: row.default_branch || 'main',
     files: Array.isArray(row.files) ? row.files : [],
+    imageUrl: row.image_url || row.image || '',
+    videoUrl: row.video_url || '',
     sortOrder: row.sort_order ?? 0,
   };
 }
@@ -44,6 +47,7 @@ export function mapUiProjectToDb(project, sortOrder = 0) {
     date: (project.date || '').trim(),
     category: project.category || 'IoT & Hardware',
     badge: (project.badge || '').trim(),
+    patent_number: (project.patentNumber || '').trim() || null,
     domain: (project.domain || '').trim(),
     summary: (project.summary || project.solution || '').trim(),
     problem: (project.problem || '').trim(),
@@ -53,6 +57,8 @@ export function mapUiProjectToDb(project, sortOrder = 0) {
     github_repo: (project.githubRepo || '').trim(),
     default_branch: (project.defaultBranch || 'main').trim() || 'main',
     files: Array.isArray(project.files) ? project.files : [],
+    image_url: (project.imageUrl || project.image || '').trim() || null,
+    video_url: (project.videoUrl || '').trim() || null,
     sort_order: project.sortOrder ?? sortOrder,
   };
 }

@@ -8,13 +8,14 @@ export const ACHIEVEMENT_FILTERS = [
 export const PATENT_SPOTLIGHT = {
   id: 'the-agnispark',
   projectId: 'the-agnispark',
-  badge: 'INDIAN PATENT OBTAINED',
+  badge: 'PATENT PUBLISHED',
+  patentNumber: 'PATENT_NUMBER_PENDING',
   date: 'AUG 2025',
-  title: 'THE AGNISPARK — Patented Industrial IoT (IIoT) System',
+  title: 'THE AGNISPARK — Industrial IoT (IIoT) Patent',
   description:
-    'Wide-area IIoT hazard & off-grid environmental telemetry architecture with a verified 250m Sub-GHz LoRa transmission range, formally submitted as a technical proposal to the Government of Tamil Nadu.',
+    'Wide-area IIoT hazard & off-grid environmental telemetry architecture with a verified 250m Sub-GHz LoRa transmission range. Patent Published (Indian Patent Journal) • Formally Submitted as a Technical Proposal to the Government of Tamil Nadu.',
   highlights: [
-    'Patent Granted',
+    'Patent Published',
     'Govt. of Tamil Nadu Proposal',
     'Sub-GHz LoRa Telemetry',
   ],

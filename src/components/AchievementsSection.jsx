@@ -78,7 +78,7 @@ export default function AchievementsSection({
           </div>
 
           <span className="font-mono text-xs text-[#96948C]">
-            1 PATENT &bull;{' '}
+            1 PATENT PUBLISHED &bull;{' '}
             {conferences.filter((c) => c.isBestPaper).length} BEST PAPER AWARDS
             &bull; {conferences.length} CONFERENCES
           </span>
@@ -99,10 +99,17 @@ export default function AchievementsSection({
           <SpotlightCard className="relative z-10 rounded-[11px] border-0 bg-[#121215] p-6 sm:p-8 lg:p-9">
             {/* Top Badges */}
             <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-              <span className="inline-flex items-center gap-2 rounded-full bg-[#C9A84C] px-3.5 py-1 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#0A0A0C] shadow-[0_0_20px_rgba(201,168,76,0.25)]">
-                <ShieldCheck className="h-3.5 w-3.5" strokeWidth={2.2} />
-                <span>{patent.badge}</span>
-              </span>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center gap-2 rounded-full bg-[#C9A84C] px-3.5 py-1 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#0A0A0C] shadow-[0_0_20px_rgba(201,168,76,0.25)]">
+                  <ShieldCheck className="h-3.5 w-3.5" strokeWidth={2.2} />
+                  <span>{patent.badge}</span>
+                </span>
+                {patent.patentNumber && (
+                  <span className="rounded border border-[rgba(201,168,76,0.26)] bg-[#0A0A0C] px-2.5 py-1 font-mono text-[10px] tracking-wider text-[#E2C779]">
+                    {patent.patentNumber}
+                  </span>
+                )}
+              </div>
 
               <span className="rounded border border-[rgba(201,168,76,0.22)] bg-[#0A0A0C] px-3 py-1 font-mono text-xs uppercase tracking-wider text-[#E2C779]">
                 {patent.date}
@@ -115,12 +122,11 @@ export default function AchievementsSection({
             </h3>
             <p className="mt-3 max-w-3xl text-sm leading-relaxed text-[#96948C] sm:text-base">
               Wide-area IIoT hazard &amp; off-grid environmental telemetry
-              architecture with verified 250m Sub-GHz LoRa transmission range,
-              formally submitted as a technical proposal to the{' '}
-              <span className="font-medium text-[#EAE8E1]">
-                Government of Tamil Nadu
-              </span>
-              .
+              architecture with a verified 250m Sub-GHz LoRa transmission range.
+            </p>
+            <p className="mt-2.5 font-mono text-xs leading-relaxed text-[#E2C779] sm:text-[13px]">
+              Patent Published (Indian Patent Journal) &bull; Formally Submitted
+              as a Technical Proposal to the Government of Tamil Nadu
             </p>
 
             {/* Key Highlights Strip + Inspect Project CTA */}

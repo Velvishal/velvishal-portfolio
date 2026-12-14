@@ -6,8 +6,10 @@ import {
   Check,
   Copy,
   Mail,
+  Send,
   Terminal,
 } from 'lucide-react';
+import { PROJECT_INQUIRY_MAILTO } from '../config/contact';
 import { CONTACT_CONFIG } from '../data/contact';
 import { useTheme } from '../context/ThemeContext';
 import GitHubIcon from './GitHubIcon';
@@ -246,6 +248,45 @@ export default function ContactSection() {
             </SpotlightCard>
           </motion.a>
         </div>
+
+        {/* Prominent Request Project Inquiry Banner */}
+        <SpotlightCard className="mt-6 flex flex-col items-start justify-between gap-4 rounded-lg p-5 sm:flex-row sm:items-center sm:p-6">
+          <div>
+            <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#C9A84C]">
+              COMMISSION_OR_PROTOTYPE
+            </span>
+            <h3 className="mt-1 font-display text-lg font-bold text-[#EAE8E1] sm:text-xl">
+              Have a custom hardware, PCB, or embedded AI build in mind?
+            </h3>
+            <p className="mt-1 text-sm text-[#96948C]">
+              Share your requirements and timeline to kick off a tailored
+              engineering collaboration.
+            </p>
+          </div>
+
+          <a
+            href={PROJECT_INQUIRY_MAILTO}
+            className={`group relative inline-flex min-h-[46px] w-full shrink-0 items-center justify-center gap-2.5 overflow-hidden rounded-xl border px-6 py-3 font-display text-sm font-semibold transition-all duration-300 hover:-translate-y-0.5 active:translate-y-0 sm:w-auto sm:text-[15px] ${
+              isLight
+                ? 'border-[#9A6700]/60 bg-gradient-to-r from-[#FDF6E7] via-[#F8EBC7] to-[#FDF6E7] text-[#7D5300] shadow-[0_2px_12px_rgba(154,103,0,0.14)] hover:border-[#9A6700] hover:from-[#F8EBC7] hover:to-[#F2DFAD] hover:text-[#5E3E00] hover:shadow-[0_6px_20px_rgba(154,103,0,0.22)]'
+                : 'border-[#E2C779]/55 bg-gradient-to-r from-[#2A200E]/95 via-[#352711]/95 to-[#261D0D]/95 text-[#F5E1A4] shadow-[0_0_16px_rgba(201,168,76,0.22),inset_0_1px_0_rgba(245,225,164,0.18)] hover:border-[#F0D78C] hover:from-[#3A2C13] hover:to-[#473517] hover:text-[#FFF5D6] hover:shadow-[0_0_26px_rgba(226,199,121,0.38),inset_0_1px_0_rgba(255,245,214,0.3)]'
+            }`}
+          >
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 -translate-x-full skew-x-[-20deg] bg-gradient-to-r from-transparent via-white/20 to-transparent transition-transform duration-500 ease-out group-hover:translate-x-[140%]"
+            />
+            <Send
+              className={`relative z-10 h-4 w-4 transition-colors duration-300 ${
+                isLight
+                  ? 'text-[#9A6700] group-hover:text-[#5E3E00]'
+                  : 'text-[#F5E1A4] group-hover:text-[#FFF5D6]'
+              }`}
+              strokeWidth={1.9}
+            />
+            <span className="relative z-10">Request Project</span>
+          </a>
+        </SpotlightCard>
       </div>
     </motion.section>
   );

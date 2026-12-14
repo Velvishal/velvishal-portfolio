@@ -17,9 +17,16 @@ create table if not exists public.projects (
   github_repo text,
   default_branch text not null default 'main',
   files jsonb not null default '[]'::jsonb,
+  image_url text,
+  video_url text,
+  patent_number text,
   sort_order integer not null default 0,
   created_at timestamptz not null default now()
 );
+
+alter table public.projects add column if not exists image_url text;
+alter table public.projects add column if not exists video_url text;
+alter table public.projects add column if not exists patent_number text;
 
 -- 2. Conferences Table
 create table if not exists public.conferences (

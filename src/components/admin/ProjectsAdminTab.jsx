@@ -1,15 +1,22 @@
 import { useState } from 'react';
 import {
   ExternalLink,
+  Image as ImageIcon,
   Loader2,
   Pencil,
   Plus,
   Save,
   Trash2,
+  Upload,
+  Video,
   X,
 } from 'lucide-react';
 import { PROJECT_CATEGORIES } from '../../data/projects';
-import { mapUiProjectToDb, slugify } from '../../lib/portfolioData';
+import {
+  mapUiProjectToDb,
+  slugify,
+  uploadAssetToStorage,
+} from '../../lib/portfolioData';
 import { supabase } from '../../lib/supabase';
 
 const CATEGORY_OPTIONS = PROJECT_CATEGORIES.filter((c) => c !== 'All');
@@ -19,12 +26,15 @@ const EMPTY_PROJECT = {
   date: '',
   category: 'IoT & Hardware',
   badge: '',
+  patentNumber: '',
   domain: '',
   problem: '',
   solution: '',
   impact: '',
   techStackText: '',
   githubRepo: 'https://github.com/Velvishal/',
+  imageUrl: '',
+  videoUrl: '',
   files: [{ path: 'README.md', url: '', label: '' }],
 };
 
@@ -37,6 +47,7 @@ export default function ProjectsAdminTab({
   const [editingItem, setEditingItem] = useState(null);
   const [form, setForm] = useState(EMPTY_PROJECT);
   const [saving, setSaving] = useState(false);
+  const [uploadingImage, setUploadingImage] = useState(false);
   const [deletingId, setDeletingId] = useState(null);
 
   const openNew = () => {
@@ -51,12 +62,15 @@ export default function ProjectsAdminTab({
       date: item.date || '',
       category: item.category || 'IoT & Hardware',
       badge: item.badge || '',
+      patentNumber: item.patentNumber || '',
       domain: item.domain || '',
       problem: item.problem || '',
       solution: item.solution || '',
       impact: item.impact || '',
       techStackText: (item.techStack || []).join(', '),
       githubRepo: item.githubRepo || '',
+      imageUrl: item.imageUrl || item.image || '',
+      videoUrl: item.videoUrl || '',
       files:
         item.files && item.files.length > 0
           ? item.files.map((f) => ({
@@ -66,6 +80,26 @@ export default function ProjectsAdminTab({
             }))
           : [{ path: 'README.md', url: '', label: '' }],
     });
+  };
+
+  const handleImageUpload = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setUploadingImage(true);
+    try {
+      const ext = file.name.split('.').pop()?.toLowerCase() || 'jpg';
+      const safeName = slugify(form.title || 'project') || 'project';
+      const storagePath = `projects/${safeName}-${Date.now()}.${ext}`;
+      const publicUrl = await uploadAssetToStorage(file, storagePath);
+      setForm((prev) => ({ ...prev, imageUrl: publicUrl }));
+      onNotify('Project photo uploaded — click Save Project to publish!');
+    } catch (err) {
+      onNotify(err?.message || 'Project photo upload failed.', 'error');
+    } finally {
+      setUploadingImage(false);
+      e.target.value = '';
+    }
   };
 
   const closeEditor = () => {
@@ -125,6 +159,7 @@ export default function ProjectsAdminTab({
           date: form.date,
           category: form.category,
           badge: form.badge,
+          patentNumber: form.patentNumber,
           domain: form.domain,
           summary: form.solution,
           problem: form.problem,
@@ -132,6 +167,8 @@ export default function ProjectsAdminTab({
           impact: form.impact,
           techStack,
           githubRepo: form.githubRepo,
+          imageUrl: form.imageUrl,
+          videoUrl: form.videoUrl,
           files: cleanFiles,
           sortOrder:
             editingItem !== 'new' ? editingItem.sortOrder : projects.length,
@@ -359,10 +396,103 @@ export default function ProjectsAdminTab({
                   <input
                     value={form.badge}
                     onChange={(e) => setForm({ ...form, badge: e.target.value })}
-                    placeholder="PATENT OBTAINED"
+                    placeholder="PATENT PUBLISHED"
                     className="min-h-[42px] w-full rounded-lg border border-[rgba(201,168,76,0.2)] bg-[#0A0A0C] px-3 py-2 text-sm text-[#EAE8E1] focus:border-[#E2C779] focus:outline-none"
                   />
                 </div>
+              </div>
+
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div>
+                  <label className="mb-1 block font-mono text-[11px] uppercase text-[#C2BEB4]">
+                    Patent / Filing Number (optional)
+                  </label>
+                  <input
+                    value={form.patentNumber}
+                    onChange={(e) =>
+                      setForm({ ...form, patentNumber: e.target.value })
+                    }
+                    placeholder="PATENT_NUMBER_PENDING"
+                    className="min-h-[42px] w-full rounded-lg border border-[rgba(201,168,76,0.2)] bg-[#0A0A0C] px-3 py-2 font-mono text-xs text-[#EAE8E1] focus:border-[#E2C779] focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block font-mono text-[11px] uppercase text-[#C2BEB4]">
+                    Demo Video URL (YouTube / MP4)
+                  </label>
+                  <div className="relative">
+                    <Video className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#C9A84C]" />
+                    <input
+                      value={form.videoUrl}
+                      onChange={(e) =>
+                        setForm({ ...form, videoUrl: e.target.value })
+                      }
+                      placeholder="https://youtube.com/watch?v=... or .mp4"
+                      className="min-h-[42px] w-full rounded-lg border border-[rgba(201,168,76,0.2)] bg-[#0A0A0C] py-2 pl-9 pr-3 text-sm text-[#EAE8E1] focus:border-[#E2C779] focus:outline-none"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Conditional Hardware / PCB Photo Upload */}
+              <div className="rounded-lg border border-[rgba(201,168,76,0.18)] bg-[#0A0A0C] p-4">
+                <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 font-mono text-xs uppercase text-[#E2C779]">
+                    <ImageIcon className="h-3.5 w-3.5 text-[#C9A84C]" />
+                    <span>Hardware / PCB Photo (Optional)</span>
+                  </span>
+                  <div className="flex items-center gap-2">
+                    {form.imageUrl && (
+                      <button
+                        type="button"
+                        onClick={() => setForm({ ...form, imageUrl: '' })}
+                        className="inline-flex min-h-[38px] cursor-pointer items-center gap-1 rounded-md border border-red-400/30 bg-[#121215] px-2.5 py-1.5 font-mono text-xs text-red-300 hover:bg-red-950/30"
+                      >
+                        <Trash2 className="h-3 w-3" />
+                        <span>Remove</span>
+                      </button>
+                    )}
+                    <label className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-md border border-[#C9A84C]/60 bg-[#121215] px-3 py-1.5 font-mono text-xs text-[#F5E1A4] hover:border-[#E2C779]">
+                      {uploadingImage ? (
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                      ) : (
+                        <Upload className="h-3.5 w-3.5" />
+                      )}
+                      <span>
+                        {uploadingImage ? 'Uploading...' : 'Upload Project Photo'}
+                      </span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        disabled={uploadingImage}
+                        onChange={handleImageUpload}
+                        className="hidden"
+                      />
+                    </label>
+                  </div>
+                </div>
+
+                <input
+                  value={form.imageUrl}
+                  onChange={(e) =>
+                    setForm({ ...form, imageUrl: e.target.value })
+                  }
+                  placeholder="Optional image URL (auto-filled when uploaded to portfolio-assets/projects/)"
+                  className="min-h-[38px] w-full rounded border border-[rgba(201,168,76,0.16)] bg-[#121215] px-2.5 py-1.5 font-mono text-xs text-[#EAE8E1] focus:border-[#E2C779] focus:outline-none"
+                />
+
+                {form.imageUrl && (
+                  <div className="mt-3 flex items-center gap-3">
+                    <img
+                      src={form.imageUrl}
+                      alt="Project hardware preview"
+                      className="h-16 w-28 rounded border border-[rgba(201,168,76,0.25)] bg-[#121215] object-cover"
+                    />
+                    <span className="font-mono text-[11px] text-[#96948C]">
+                      Rendered on card &amp; Inspector modal
+                    </span>
+                  </div>
+                )}
               </div>
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -507,7 +637,7 @@ export default function ProjectsAdminTab({
                 </button>
                 <button
                   type="submit"
-                  disabled={saving}
+                  disabled={saving || uploadingImage}
                   className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-lg bg-[#C9A84C] px-5 py-2 font-mono text-xs font-semibold text-[#0A0A0C] hover:bg-[#E2C779] disabled:opacity-60"
                 >
                   {saving ? (

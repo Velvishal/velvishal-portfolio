@@ -11,7 +11,9 @@ import {
   FileJson,
   FileText,
   FolderGit2,
+  Image as ImageIcon,
   Lightbulb,
+  Play,
   Send,
   Sparkles,
   Target,
@@ -20,6 +22,33 @@ import {
 import { PROJECT_INQUIRY_MAILTO } from '../config/contact';
 import { getGitHubFileUrl } from '../data/projects';
 import GitHubIcon from './GitHubIcon';
+
+function getYouTubeEmbedUrl(rawUrl) {
+  if (!rawUrl) return null;
+  try {
+    const url = new URL(rawUrl);
+    if (url.hostname.includes('youtu.be')) {
+      const id = url.pathname.replace('/', '').trim();
+      return id ? `https://www.youtube.com/embed/${id}` : null;
+    }
+    if (url.hostname.includes('youtube.com')) {
+      if (url.pathname.startsWith('/embed/')) return rawUrl;
+      if (url.pathname.startsWith('/shorts/')) {
+        const id = url.pathname.split('/')[2];
+        return id ? `https://www.youtube.com/embed/${id}` : null;
+      }
+      const id = url.searchParams.get('v');
+      return id ? `https://www.youtube.com/embed/${id}` : null;
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
+function isDirectVideoFile(url) {
+  return /\.(mp4|webm|ogg|mov)(\?.*)?$/i.test(url || '');
+}
 
 function getFileMeta(filePath) {
   const ext = filePath.split('.').pop()?.toLowerCase() || '';
@@ -99,6 +128,11 @@ export default function ProjectInspectorModal({ project, onClose }) {
                     <span className="inline-flex items-center gap-1.5 rounded border border-[rgba(201,168,76,0.3)] bg-[#C9A84C]/10 px-2.5 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-[#E2C779]">
                       {project.badge}
                     </span>
+                    {project.patentNumber && (
+                      <span className="rounded border border-[rgba(201,168,76,0.22)] bg-[#0A0A0C] px-2 py-0.5 font-mono text-[10px] text-[#E2C779]">
+                        {project.patentNumber}
+                      </span>
+                    )}
                   </div>
                   <h2 className="mt-2 font-display text-xl font-bold tracking-tight text-[#EAE8E1] sm:text-3xl">
                     {project.title}
@@ -143,6 +177,75 @@ export default function ProjectInspectorModal({ project, onClose }) {
 
             {/* Scrollable Body */}
             <div className="flex-1 space-y-5 overflow-y-auto p-4 sm:space-y-6 sm:p-6">
+              {/* Conditional Media Showcase (rendered ONLY when image or video is present) */}
+              {((project.imageUrl || project.image || '').trim() ||
+                (project.videoUrl || '').trim()) && (
+                <div
+                  className={`grid grid-cols-1 gap-4 ${
+                    (project.imageUrl || project.image || '').trim() &&
+                    (project.videoUrl || '').trim()
+                      ? 'md:grid-cols-2'
+                      : ''
+                  }`}
+                >
+                  {(project.imageUrl || project.image || '').trim() && (
+                    <div className="overflow-hidden rounded-lg border border-[rgba(201,168,76,0.2)] bg-[#0A0A0C] p-2">
+                      <div className="mb-2 flex items-center gap-1.5 px-1 font-mono text-[10px] uppercase tracking-wider text-[#C9A84C]">
+                        <ImageIcon className="h-3.5 w-3.5" />
+                        <span>Hardware / PCB Photo</span>
+                      </div>
+                      <img
+                        src={(project.imageUrl || project.image).trim()}
+                        alt={`${project.title} hardware`}
+                        className="max-h-72 w-full rounded object-cover"
+                      />
+                    </div>
+                  )}
+
+                  {(project.videoUrl || '').trim() && (() => {
+                    const videoUrl = project.videoUrl.trim();
+                    const ytEmbed = getYouTubeEmbedUrl(videoUrl);
+                    return (
+                      <div className="overflow-hidden rounded-lg border border-[rgba(201,168,76,0.2)] bg-[#0A0A0C] p-2">
+                        <div className="mb-2 flex items-center gap-1.5 px-1 font-mono text-[10px] uppercase tracking-wider text-[#C9A84C]">
+                          <Play className="h-3.5 w-3.5" />
+                          <span>Demo Video</span>
+                        </div>
+                        {ytEmbed ? (
+                          <div className="aspect-video w-full overflow-hidden rounded">
+                            <iframe
+                              src={ytEmbed}
+                              title={`${project.title} demo video`}
+                              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                              allowFullScreen
+                              className="h-full w-full border-0"
+                            />
+                          </div>
+                        ) : isDirectVideoFile(videoUrl) ? (
+                          <video
+                            src={videoUrl}
+                            controls
+                            playsInline
+                            className="max-h-72 w-full rounded bg-black"
+                          />
+                        ) : (
+                          <a
+                            href={videoUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="flex min-h-[120px] items-center justify-center gap-2 rounded border border-[rgba(201,168,76,0.18)] bg-[#121215] px-4 py-6 font-mono text-xs text-[#E2C779] transition-colors hover:border-[#E2C779]"
+                          >
+                            <Play className="h-4 w-4" />
+                            <span>Watch External Demo Video</span>
+                            <ExternalLink className="h-3.5 w-3.5" />
+                          </a>
+                        )}
+                      </div>
+                    );
+                  })()}
+                </div>
+              )}
+
               {/* Structured 3-Part Architecture Breakdown */}
               <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
                 <div className="rounded-lg border border-[rgba(201,168,76,0.14)] bg-[#0A0A0C] p-4">

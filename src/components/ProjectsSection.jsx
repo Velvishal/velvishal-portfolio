@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowRight, Microchip } from 'lucide-react';
+import { ArrowRight, Microchip, Play } from 'lucide-react';
 import { PROJECT_CATEGORIES, PROJECTS } from '../data/projects';
 import GitHubIcon from './GitHubIcon';
 import SpotlightCard from './SpotlightCard';
@@ -101,6 +101,8 @@ export default function ProjectsSection({
                 : '';
               const visibleStack = project.techStack.slice(0, 4);
               const extraCount = project.techStack.length - visibleStack.length;
+              const cardImage = (project.imageUrl || project.image || '').trim();
+              const hasVideo = Boolean((project.videoUrl || '').trim());
 
               return (
                 <motion.div
@@ -125,15 +127,35 @@ export default function ProjectsSection({
                     className="group flex h-full cursor-pointer flex-col justify-between rounded-lg p-6 text-left focus:outline-none focus-visible:ring-1 focus-visible:ring-[#C9A84C]"
                   >
                     <div>
+                      {/* Conditional Hardware / PCB Photo (rendered only when imageUrl is set) */}
+                      {cardImage && (
+                        <div className="mb-4 overflow-hidden rounded-md border border-[rgba(201,168,76,0.18)] bg-[#0A0A0C]">
+                          <img
+                            src={cardImage}
+                            alt={`${project.title} hardware preview`}
+                            className="h-44 w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.02]"
+                            loading="lazy"
+                          />
+                        </div>
+                      )}
+
                       {/* Top Row: Date + Gold Highlight Badge */}
                       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
                         <span className="font-mono text-xs text-[#96948C]">
                           {project.date}
                         </span>
-                        <span className="inline-flex items-center gap-1.5 rounded border border-[rgba(201,168,76,0.3)] bg-[#C9A84C]/10 px-2.5 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-[#E2C779]">
-                          <span className="h-1 w-1 rounded-full bg-[#C9A84C]" />
-                          {project.badge}
-                        </span>
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          {hasVideo && (
+                            <span className="inline-flex items-center gap-1 rounded border border-[rgba(201,168,76,0.22)] bg-[#0A0A0C] px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-[#C9A84C]">
+                              <Play className="h-2.5 w-2.5" strokeWidth={2.2} />
+                              <span>DEMO</span>
+                            </span>
+                          )}
+                          <span className="inline-flex items-center gap-1.5 rounded border border-[rgba(201,168,76,0.3)] bg-[#C9A84C]/10 px-2.5 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-[#E2C779]">
+                            <span className="h-1 w-1 rounded-full bg-[#C9A84C]" />
+                            {project.badge}
+                          </span>
+                        </div>
                       </div>
 
                       {/* Domain & Title */}
@@ -144,8 +166,8 @@ export default function ProjectsSection({
                         {project.title}
                       </h3>
 
-                      {/* Concise 2-Line Description */}
-                      <p className="mt-2.5 line-clamp-2 text-sm leading-relaxed text-[#96948C]">
+                      {/* Crisp Complete Summary */}
+                      <p className="mt-2.5 text-sm leading-relaxed text-[#96948C]">
                         {project.summary}
                       </p>
                     </div>
@@ -171,7 +193,7 @@ export default function ProjectsSection({
                       {/* Bottom Action Row */}
                       <div className="mt-5 flex items-center justify-between border-t border-[rgba(201,168,76,0.12)] pt-4">
                         <span className="inline-flex items-center gap-1.5 font-mono text-xs font-medium text-[#E2C779] transition-transform duration-250 ease-out group-hover:translate-x-0.5">
-                          <span>Inspect &amp; Access Files</span>
+                          <span>View details</span>
                           <ArrowRight
                             className="h-3.5 w-3.5 text-[#C9A84C] transition-transform duration-250 group-hover:translate-x-0.5"
                             strokeWidth={2}

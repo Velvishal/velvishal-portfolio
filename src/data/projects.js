@@ -24,16 +24,19 @@ export const PROJECTS = [
     title: 'THE AGNISPARK',
     date: 'Aug 2025',
     category: 'IoT & Hardware',
-    badge: 'PATENT OBTAINED',
+    badge: 'PATENT PUBLISHED',
+    patentNumber: 'PATENT_NUMBER_PENDING',
     domain: 'Industrial IoT (IIoT) & Off-Grid Telemetry',
     summary:
-      'Solar-powered Sub-GHz LoRa (SX1278) off-grid telemetry node engineered for continuous real-time field monitoring across a verified 250m range.',
+      'Solar-powered Sub-GHz LoRa telemetry node delivering real-time off-grid monitoring across a 250m range.',
     problem:
       'Off-grid agricultural and industrial fields suffer from high-power, short-range telemetry and delayed hazard monitoring.',
     solution:
       'Engineered a solar-powered Sub-GHz LoRa (SX1278) telemetry architecture for continuous real-time environmental monitoring with a verified 250m field transmission range.',
     impact:
-      'Indian Patent obtained and formally submitted as a technical proposal to the Government of Tamil Nadu.',
+      'Patent Published (Indian Patent Journal) • Formally Submitted as a Technical Proposal to the Government of Tamil Nadu.',
+    imageUrl: '',
+    videoUrl: '',
     techStack: ['LoRa SX1278', 'ESP32', 'Solar Power', 'IIoT', 'Custom PCB'],
     githubRepo: 'https://github.com/Velvishal/the-agnispark',
     defaultBranch: 'main',
@@ -52,7 +55,9 @@ export const PROJECTS = [
     badge: 'BEST PAPER AWARD',
     domain: 'VLSI & FPGA Hardware Acceleration',
     summary:
-      'Zero-cloud voice-controlled smart appliance system pairing an ESP32 + INMP441 MEMS mic with a Verilog HDL BNN accelerator on Spartan-6 FPGA.',
+      'Offline voice-controlled smart appliance system pairing an ESP32 and MEMS mic with a Spartan-6 FPGA BNN.',
+    imageUrl: '',
+    videoUrl: '',
     problem:
       'Cloud-dependent voice smart home appliances face latency, privacy concerns, and complete failure without internet connectivity.',
     solution:
@@ -84,7 +89,9 @@ export const PROJECTS = [
     badge: 'BEST PAPER AWARD',
     domain: 'Edge Vision & Smart Attendance Hardware',
     summary:
-      'Autonomous contactless facial recognition terminal built with an ESP32-S3 camera node, custom EasyEDA PCB, Orange Pi 5 NPU, and OpenCV.',
+      'Standalone contactless facial recognition terminal built with an ESP32-S3 node, custom PCB, and Orange Pi 5.',
+    imageUrl: '',
+    videoUrl: '',
     problem:
       'Manual attendance tracking wastes instructional time, invites proxy entries, and lacks automated reporting.',
     solution:
@@ -116,7 +123,9 @@ export const PROJECTS = [
     badge: 'CONFERENCE PAPER',
     domain: 'Precision Agriculture & Multimodal AI',
     summary:
-      'Multilingual Android precision agriculture platform using Jetpack Compose, CameraX, Multimodal AI diagnostics, and Cloud Firestore advisory.',
+      'Multilingual Android precision agriculture app uniting CameraX, Multimodal AI diagnostics, and Cloud Firestore.',
+    imageUrl: '',
+    videoUrl: '',
     problem:
       'Rural smallholder farmers lack accessible, multilingual tools for rapid crop disease identification and localized advisory.',
     solution:
@@ -147,7 +156,9 @@ export const PROJECTS = [
     badge: '3D SENSING',
     domain: 'Embedded 3D Sensing & AI/ML Perception',
     summary:
-      'Wi-Fi-enabled 3D laser scanner uniting an ESP32, VL53L1X Time-of-Flight sensor, stepper actuation, and Python point-cloud mesh reconstruction.',
+      'Wi-Fi 3D laser scanner combining an ESP32, VL53L1X Time-of-Flight sensor, and Python point-cloud meshes.',
+    imageUrl: '',
+    videoUrl: '',
     problem:
       'Low-cost 3D spatial mapping and beyond-line-of-sight perception remain difficult to deploy on compact embedded and UAV platforms.',
     solution:
@@ -179,7 +190,9 @@ export const PROJECTS = [
     badge: 'OFF-GRID RF',
     domain: 'Off-Grid Wireless Communication',
     summary:
-      'Decentralized peer-to-peer wireless distress signaling and messaging framework engineered for zero-connectivity forest rescue zones.',
+      'Decentralized peer-to-peer wireless distress framework built for zero-connectivity forest rescue zones.',
+    imageUrl: '',
+    videoUrl: '',
     problem:
       'Field rangers and rescue teams operating in remote forest zones face severe cellular dead zones during emergencies.',
     solution:
@@ -208,7 +221,9 @@ export const PROJECTS = [
     badge: 'DSP SYSTEM',
     domain: 'Digital Signal Processing (DSP)',
     summary:
-      'Complete Orthogonal Frequency Division Multiplexing modulation and demodulation simulation pipeline in MATLAB with BER channel analysis.',
+      'Complete MATLAB OFDM modulation and demodulation pipeline with multipath BER channel performance analysis.',
+    imageUrl: '',
+    videoUrl: '',
     problem:
       'High-data-rate wireless channels degrade rapidly due to multipath fading and inter-symbol interference (ISI).',
     solution:
