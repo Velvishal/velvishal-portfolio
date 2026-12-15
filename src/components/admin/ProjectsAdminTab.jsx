@@ -1,11 +1,14 @@
 import { useState } from 'react';
 import {
+  ArrowLeft,
+  ArrowRight,
   ExternalLink,
   Image as ImageIcon,
   Loader2,
   Pencil,
   Plus,
   Save,
+  Star,
   Trash2,
   Upload,
   Video,
@@ -14,12 +17,19 @@ import {
 import { PROJECT_CATEGORIES } from '../../data/projects';
 import {
   mapUiProjectToDb,
+  normalizeProjectImages,
   slugify,
   uploadAssetToStorage,
 } from '../../lib/portfolioData';
 import { supabase } from '../../lib/supabase';
 
 const CATEGORY_OPTIONS = PROJECT_CATEGORIES.filter((c) => c !== 'All');
+
+const PHOTO_SLOT_LABELS = [
+  { title: 'Slot 1 — Cover / Thumbnail', badge: 'PRIMARY COVER' },
+  { title: 'Slot 2 — Angle / Detail 2', badge: 'OPTIONAL' },
+  { title: 'Slot 3 — Angle / Detail 3', badge: 'OPTIONAL' },
+];
 
 const EMPTY_PROJECT = {
   title: '',
@@ -33,7 +43,7 @@ const EMPTY_PROJECT = {
   impact: '',
   techStackText: '',
   githubRepo: 'https://github.com/Velvishal/',
-  imageUrl: '',
+  imageSlots: ['', '', ''],
   videoUrl: '',
   files: [{ path: 'README.md', url: '', label: '' }],
 };
@@ -47,7 +57,7 @@ export default function ProjectsAdminTab({
   const [editingItem, setEditingItem] = useState(null);
   const [form, setForm] = useState(EMPTY_PROJECT);
   const [saving, setSaving] = useState(false);
-  const [uploadingImage, setUploadingImage] = useState(false);
+  const [uploadingSlot, setUploadingSlot] = useState(null);
   const [deletingId, setDeletingId] = useState(null);
 
   const openNew = () => {
@@ -56,6 +66,7 @@ export default function ProjectsAdminTab({
   };
 
   const openEdit = (item) => {
+    const existingImages = normalizeProjectImages(item);
     setEditingItem(item);
     setForm({
       title: item.title || '',
@@ -69,7 +80,11 @@ export default function ProjectsAdminTab({
       impact: item.impact || '',
       techStackText: (item.techStack || []).join(', '),
       githubRepo: item.githubRepo || '',
-      imageUrl: item.imageUrl || item.image || '',
+      imageSlots: [
+        existingImages[0] || '',
+        existingImages[1] || '',
+        existingImages[2] || '',
+      ],
       videoUrl: item.videoUrl || '',
       files:
         item.files && item.files.length > 0
@@ -82,24 +97,55 @@ export default function ProjectsAdminTab({
     });
   };
 
-  const handleImageUpload = async (e) => {
+  const handleSlotUpload = async (slotIdx, e) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    setUploadingImage(true);
+    setUploadingSlot(slotIdx);
     try {
       const ext = file.name.split('.').pop()?.toLowerCase() || 'jpg';
       const safeName = slugify(form.title || 'project') || 'project';
-      const storagePath = `projects/${safeName}-${Date.now()}.${ext}`;
+      const storagePath = `projects/${safeName}-slot${slotIdx + 1}-${Date.now()}.${ext}`;
       const publicUrl = await uploadAssetToStorage(file, storagePath);
-      setForm((prev) => ({ ...prev, imageUrl: publicUrl }));
-      onNotify('Project photo uploaded — click Save Project to publish!');
+      setForm((prev) => {
+        const next = [...prev.imageSlots];
+        next[slotIdx] = publicUrl;
+        return { ...prev, imageSlots: next };
+      });
+      onNotify(`Photo Slot ${slotIdx + 1} uploaded — click Save Project!`);
     } catch (err) {
       onNotify(err?.message || 'Project photo upload failed.', 'error');
     } finally {
-      setUploadingImage(false);
+      setUploadingSlot(null);
       e.target.value = '';
     }
+  };
+
+  const handleSlotUrlChange = (slotIdx, value) => {
+    setForm((prev) => {
+      const next = [...prev.imageSlots];
+      next[slotIdx] = value;
+      return { ...prev, imageSlots: next };
+    });
+  };
+
+  const handleClearSlot = (slotIdx) => {
+    setForm((prev) => {
+      const next = [...prev.imageSlots];
+      next[slotIdx] = '';
+      return { ...prev, imageSlots: next };
+    });
+  };
+
+  const handleSwapSlots = (fromIdx, toIdx) => {
+    if (toIdx < 0 || toIdx > 2 || fromIdx === toIdx) return;
+    setForm((prev) => {
+      const next = [...prev.imageSlots];
+      const temp = next[fromIdx];
+      next[fromIdx] = next[toIdx];
+      next[toIdx] = temp;
+      return { ...prev, imageSlots: next };
+    });
   };
 
   const closeEditor = () => {
@@ -148,6 +194,11 @@ export default function ProjectsAdminTab({
           return entry;
         });
 
+      const activeImages = form.imageSlots
+        .map((u) => u.trim())
+        .filter(Boolean)
+        .slice(0, 3);
+
       const payload = mapUiProjectToDb(
         {
           id: editingItem !== 'new' ? editingItem.slug || editingItem.id : undefined,
@@ -167,7 +218,9 @@ export default function ProjectsAdminTab({
           impact: form.impact,
           techStack,
           githubRepo: form.githubRepo,
-          imageUrl: form.imageUrl,
+          image: activeImages[0] || '',
+          imageUrl: activeImages[0] || '',
+          images: activeImages,
           videoUrl: form.videoUrl,
           files: cleanFiles,
           sortOrder:
@@ -434,65 +487,152 @@ export default function ProjectsAdminTab({
                 </div>
               </div>
 
-              {/* Conditional Hardware / PCB Photo Upload */}
+              {/* 3-Slot Photo Manager (Max 3 Photos) */}
               <div className="rounded-lg border border-[rgba(201,168,76,0.18)] bg-[#0A0A0C] p-4">
-                <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+                <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                   <span className="inline-flex items-center gap-1.5 font-mono text-xs uppercase text-[#E2C779]">
                     <ImageIcon className="h-3.5 w-3.5 text-[#C9A84C]" />
-                    <span>Hardware / PCB Photo (Optional)</span>
+                    <span>Project Photos (Max 3 • Slot 1 = Card Cover)</span>
                   </span>
-                  <div className="flex items-center gap-2">
-                    {form.imageUrl && (
-                      <button
-                        type="button"
-                        onClick={() => setForm({ ...form, imageUrl: '' })}
-                        className="inline-flex min-h-[38px] cursor-pointer items-center gap-1 rounded-md border border-red-400/30 bg-[#121215] px-2.5 py-1.5 font-mono text-xs text-red-300 hover:bg-red-950/30"
-                      >
-                        <Trash2 className="h-3 w-3" />
-                        <span>Remove</span>
-                      </button>
-                    )}
-                    <label className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-md border border-[#C9A84C]/60 bg-[#121215] px-3 py-1.5 font-mono text-xs text-[#F5E1A4] hover:border-[#E2C779]">
-                      {uploadingImage ? (
-                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                      ) : (
-                        <Upload className="h-3.5 w-3.5" />
-                      )}
-                      <span>
-                        {uploadingImage ? 'Uploading...' : 'Upload Project Photo'}
-                      </span>
-                      <input
-                        type="file"
-                        accept="image/*"
-                        disabled={uploadingImage}
-                        onChange={handleImageUpload}
-                        className="hidden"
-                      />
-                    </label>
-                  </div>
+                  <span className="font-mono text-[11px] text-[#96948C]">
+                    {form.imageSlots.filter((u) => u.trim()).length} / 3 ACTIVE
+                  </span>
                 </div>
 
-                <input
-                  value={form.imageUrl}
-                  onChange={(e) =>
-                    setForm({ ...form, imageUrl: e.target.value })
-                  }
-                  placeholder="Optional image URL (auto-filled when uploaded to portfolio-assets/projects/)"
-                  className="min-h-[38px] w-full rounded border border-[rgba(201,168,76,0.16)] bg-[#121215] px-2.5 py-1.5 font-mono text-xs text-[#EAE8E1] focus:border-[#E2C779] focus:outline-none"
-                />
+                <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+                  {form.imageSlots.map((slotUrl, slotIdx) => {
+                    const meta = PHOTO_SLOT_LABELS[slotIdx];
+                    const isUploadingThis = uploadingSlot === slotIdx;
+                    const hasPhoto = Boolean(slotUrl.trim());
 
-                {form.imageUrl && (
-                  <div className="mt-3 flex items-center gap-3">
-                    <img
-                      src={form.imageUrl}
-                      alt="Project hardware preview"
-                      className="h-16 w-28 rounded border border-[rgba(201,168,76,0.25)] bg-[#121215] object-cover"
-                    />
-                    <span className="font-mono text-[11px] text-[#96948C]">
-                      Rendered on card &amp; Inspector modal
-                    </span>
-                  </div>
-                )}
+                    return (
+                      <div
+                        key={slotIdx}
+                        className={`flex flex-col justify-between rounded-lg border p-3 ${
+                          slotIdx === 0
+                            ? 'border-[#C9A84C]/45 bg-[#121215]'
+                            : 'border-[rgba(201,168,76,0.16)] bg-[#121215]'
+                        }`}
+                      >
+                        <div>
+                          <div className="mb-2 flex items-center justify-between gap-1.5">
+                            <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#EAE8E1]">
+                              {meta.title}
+                            </span>
+                            <span
+                              className={`rounded px-1.5 py-0.5 font-mono text-[9px] uppercase ${
+                                slotIdx === 0
+                                  ? 'bg-[#C9A84C]/20 text-[#E2C779]'
+                                  : 'bg-[#0A0A0C] text-[#96948C]'
+                              }`}
+                            >
+                              {meta.badge}
+                            </span>
+                          </div>
+
+                          {/* Preview or Empty Zone */}
+                          {hasPhoto ? (
+                            <div className="mb-2.5 overflow-hidden rounded border border-[rgba(201,168,76,0.22)] bg-[#0A0A0C]">
+                              <img
+                                src={slotUrl}
+                                alt={`Project slot ${slotIdx + 1}`}
+                                className="h-28 w-full object-cover"
+                              />
+                            </div>
+                          ) : (
+                            <div className="mb-2.5 flex h-28 items-center justify-center rounded border border-dashed border-[rgba(201,168,76,0.2)] bg-[#0A0A0C] font-mono text-[11px] text-[#96948C]">
+                              No photo
+                            </div>
+                          )}
+
+                          <input
+                            value={slotUrl}
+                            onChange={(e) =>
+                              handleSlotUrlChange(slotIdx, e.target.value)
+                            }
+                            placeholder="Image URL or upload"
+                            className="mb-2 min-h-[34px] w-full rounded border border-[rgba(201,168,76,0.16)] bg-[#0A0A0C] px-2 py-1 font-mono text-[11px] text-[#EAE8E1] focus:border-[#E2C779] focus:outline-none"
+                          />
+                        </div>
+
+                        {/* Slot Controls */}
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <label className="inline-flex min-h-[34px] flex-1 cursor-pointer items-center justify-center gap-1 rounded border border-[#C9A84C]/55 bg-[#0A0A0C] px-2 py-1 font-mono text-[11px] text-[#F5E1A4] hover:border-[#E2C779]">
+                            {isUploadingThis ? (
+                              <Loader2 className="h-3 w-3 animate-spin" />
+                            ) : (
+                              <Upload className="h-3 w-3" />
+                            )}
+                            <span>
+                              {isUploadingThis
+                                ? 'Uploading...'
+                                : hasPhoto
+                                  ? 'Replace'
+                                  : 'Upload'}
+                            </span>
+                            <input
+                              type="file"
+                              accept="image/*"
+                              disabled={uploadingSlot !== null}
+                              onChange={(e) => handleSlotUpload(slotIdx, e)}
+                              className="hidden"
+                            />
+                          </label>
+
+                          {hasPhoto && (
+                            <button
+                              type="button"
+                              onClick={() => handleClearSlot(slotIdx)}
+                              title="Remove photo"
+                              aria-label={`Remove slot ${slotIdx + 1} photo`}
+                              className="inline-flex h-[34px] w-[34px] cursor-pointer items-center justify-center rounded border border-red-400/30 bg-[#0A0A0C] text-red-300 hover:bg-red-950/30"
+                            >
+                              <Trash2 className="h-3 w-3" />
+                            </button>
+                          )}
+
+                          {slotIdx > 0 && hasPhoto && (
+                            <button
+                              type="button"
+                              onClick={() => handleSwapSlots(slotIdx, 0)}
+                              title="Promote to Slot 1 (Cover)"
+                              className="inline-flex min-h-[34px] w-full cursor-pointer items-center justify-center gap-1 rounded border border-[rgba(201,168,76,0.28)] bg-[#0A0A0C] px-2 py-1 font-mono text-[10px] text-[#E2C779] hover:border-[#E2C779]"
+                            >
+                              <Star className="h-3 w-3" />
+                              <span>Set as Cover</span>
+                            </button>
+                          )}
+
+                          {/* Reorder Arrows */}
+                          <div className="flex w-full items-center justify-between gap-1 pt-0.5">
+                            <button
+                              type="button"
+                              disabled={slotIdx === 0}
+                              onClick={() =>
+                                handleSwapSlots(slotIdx, slotIdx - 1)
+                              }
+                              title="Move left"
+                              className="inline-flex h-7 flex-1 cursor-pointer items-center justify-center rounded border border-[rgba(201,168,76,0.14)] bg-[#0A0A0C] text-[#96948C] hover:text-[#EAE8E1] disabled:cursor-not-allowed disabled:opacity-35"
+                            >
+                              <ArrowLeft className="h-3 w-3" />
+                            </button>
+                            <button
+                              type="button"
+                              disabled={slotIdx === 2}
+                              onClick={() =>
+                                handleSwapSlots(slotIdx, slotIdx + 1)
+                              }
+                              title="Move right"
+                              className="inline-flex h-7 flex-1 cursor-pointer items-center justify-center rounded border border-[rgba(201,168,76,0.14)] bg-[#0A0A0C] text-[#96948C] hover:text-[#EAE8E1] disabled:cursor-not-allowed disabled:opacity-35"
+                            >
+                              <ArrowRight className="h-3 w-3" />
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
               </div>
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -637,7 +777,7 @@ export default function ProjectsAdminTab({
                 </button>
                 <button
                   type="submit"
-                  disabled={saving || uploadingImage}
+                  disabled={saving || uploadingSlot !== null}
                   className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-lg bg-[#C9A84C] px-5 py-2 font-mono text-xs font-semibold text-[#0A0A0C] hover:bg-[#E2C779] disabled:opacity-60"
                 >
                   {saving ? (

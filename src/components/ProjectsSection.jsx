@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowRight, Microchip, Play } from 'lucide-react';
 import { PROJECT_CATEGORIES, PROJECTS } from '../data/projects';
+import { normalizeProjectImages } from '../lib/portfolioData';
 import GitHubIcon from './GitHubIcon';
 import SpotlightCard from './SpotlightCard';
 
@@ -101,7 +102,7 @@ export default function ProjectsSection({
                 : '';
               const visibleStack = project.techStack.slice(0, 4);
               const extraCount = project.techStack.length - visibleStack.length;
-              const cardImage = (project.imageUrl || project.image || '').trim();
+              const cardImage = normalizeProjectImages(project)[0] || '';
               const hasVideo = Boolean((project.videoUrl || '').trim());
 
               return (

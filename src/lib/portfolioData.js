@@ -14,6 +14,25 @@ export function slugify(text) {
     .replace(/^-+|-+$/g, '');
 }
 
+export function normalizeProjectImages(item) {
+  const rawArray = Array.isArray(item?.images)
+    ? item.images
+        .map((u) => (typeof u === 'string' ? u.trim() : ''))
+        .filter(Boolean)
+    : [];
+  const fallbackSingle = (
+    item?.image ||
+    item?.image_url ||
+    item?.imageUrl ||
+    ''
+  ).trim();
+
+  if (rawArray.length > 0) {
+    return rawArray.slice(0, 3);
+  }
+  return fallbackSingle ? [fallbackSingle] : [];
+}
+
 export function mapDbProjectToUi(row) {
   const slug = row.slug || row.id;
   const isAgnispark = slug === 'the-agnispark';
@@ -28,6 +47,7 @@ export function mapDbProjectToUi(row) {
     isAgnispark && (!rawPatentNo || rawPatentNo === 'PATENT_NUMBER_PENDING')
       ? '202641087567 A'
       : rawPatentNo;
+  const images = normalizeProjectImages(row);
 
   return {
     id: slug,
@@ -54,7 +74,9 @@ export function mapDbProjectToUi(row) {
     githubRepo: row.github_repo || 'https://github.com/Velvishal',
     defaultBranch: row.default_branch || 'main',
     files: Array.isArray(row.files) ? row.files : [],
-    imageUrl: row.image_url || row.image || '',
+    image: images[0] || '',
+    imageUrl: images[0] || '',
+    images,
     videoUrl: row.video_url || '',
     sortOrder: row.sort_order ?? 0,
   };
@@ -62,6 +84,7 @@ export function mapDbProjectToUi(row) {
 
 export function mapUiProjectToDb(project, sortOrder = 0) {
   const slug = project.slug || project.id || slugify(project.title);
+  const images = normalizeProjectImages(project);
   return {
     slug,
     title: project.title.trim(),
@@ -78,7 +101,9 @@ export function mapUiProjectToDb(project, sortOrder = 0) {
     github_repo: (project.githubRepo || '').trim(),
     default_branch: (project.defaultBranch || 'main').trim() || 'main',
     files: Array.isArray(project.files) ? project.files : [],
-    image_url: (project.imageUrl || project.image || '').trim() || null,
+    image: images[0] || null,
+    image_url: images[0] || null,
+    images,
     video_url: (project.videoUrl || '').trim() || null,
     sort_order: project.sortOrder ?? sortOrder,
   };

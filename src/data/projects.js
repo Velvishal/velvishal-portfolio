@@ -42,6 +42,7 @@ export const PROJECTS = [
     impact:
       'Patent Published (Indian Patent Journal, App. No. 202641087567 A, Published 07 Aug 2026). Formally submitted as a Technical Proposal to the Government of Tamil Nadu.',
     imageUrl: '',
+    images: [],
     videoUrl: '',
     techStack: ['LoRa SX1278', 'ESP32', 'Solar Power', 'IIoT', 'Custom PCB'],
     githubRepo: 'https://github.com/Velvishal/the-agnispark',
@@ -63,6 +64,7 @@ export const PROJECTS = [
     summary:
       'Offline voice-controlled smart appliance system pairing an ESP32 and MEMS mic with a Spartan-6 FPGA BNN.',
     imageUrl: '',
+    images: [],
     videoUrl: '',
     problem:
       'Cloud-dependent voice smart home appliances face latency, privacy concerns, and complete failure without internet connectivity.',
@@ -97,6 +99,7 @@ export const PROJECTS = [
     summary:
       'Standalone contactless facial recognition terminal built with an ESP32-S3 node, custom PCB, and Orange Pi 5.',
     imageUrl: '',
+    images: [],
     videoUrl: '',
     problem:
       'Manual attendance tracking wastes instructional time, invites proxy entries, and lacks automated reporting.',
@@ -131,6 +134,7 @@ export const PROJECTS = [
     summary:
       'Multilingual Android precision agriculture app uniting CameraX, Multimodal AI diagnostics, and Cloud Firestore.',
     imageUrl: '',
+    images: [],
     videoUrl: '',
     problem:
       'Rural smallholder farmers lack accessible, multilingual tools for rapid crop disease identification and localized advisory.',
@@ -164,6 +168,7 @@ export const PROJECTS = [
     summary:
       'Wi-Fi 3D laser scanner combining an ESP32, VL53L1X Time-of-Flight sensor, and Python point-cloud meshes.',
     imageUrl: '',
+    images: [],
     videoUrl: '',
     problem:
       'Low-cost 3D spatial mapping and beyond-line-of-sight perception remain difficult to deploy on compact embedded and UAV platforms.',
@@ -198,6 +203,7 @@ export const PROJECTS = [
     summary:
       'Decentralized peer-to-peer wireless distress framework built for zero-connectivity forest rescue zones.',
     imageUrl: '',
+    images: [],
     videoUrl: '',
     problem:
       'Field rangers and rescue teams operating in remote forest zones face severe cellular dead zones during emergencies.',
@@ -229,6 +235,7 @@ export const PROJECTS = [
     summary:
       'Complete MATLAB OFDM modulation and demodulation pipeline with multipath BER channel performance analysis.',
     imageUrl: '',
+    images: [],
     videoUrl: '',
     problem:
       'High-data-rate wireless channels degrade rapidly due to multipath fading and inter-symbol interference (ISI).',

@@ -1,9 +1,11 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   ArrowUpRight,
   BookOpen,
   Box,
+  ChevronLeft,
+  ChevronRight,
   Cpu,
   ExternalLink,
   FileArchive,
@@ -19,9 +21,11 @@ import {
   Sparkles,
   Target,
   X,
+  ZoomIn,
 } from 'lucide-react';
 import { PROJECT_INQUIRY_MAILTO } from '../config/contact';
 import { getGitHubFileUrl } from '../data/projects';
+import { normalizeProjectImages } from '../lib/portfolioData';
 import GitHubIcon from './GitHubIcon';
 
 function getYouTubeEmbedUrl(rawUrl) {
@@ -79,14 +83,37 @@ function getFileMeta(filePath) {
 }
 
 export default function ProjectInspectorModal({ project, onClose }) {
+  const images = project ? normalizeProjectImages(project) : [];
+  const [selectedImageIdx, setSelectedImageIdx] = useState(0);
+  const [lightboxOpen, setLightboxOpen] = useState(false);
+
+  useEffect(() => {
+    setSelectedImageIdx(0);
+    setLightboxOpen(false);
+  }, [project?.id]);
+
   useEffect(() => {
     if (!project) return;
     const onKeyDown = (e) => {
+      if (lightboxOpen) {
+        if (e.key === 'Escape') {
+          setLightboxOpen(false);
+        } else if (e.key === 'ArrowLeft' && images.length > 1) {
+          setSelectedImageIdx((prev) => (prev - 1 + images.length) % images.length);
+        } else if (e.key === 'ArrowRight' && images.length > 1) {
+          setSelectedImageIdx((prev) => (prev + 1) % images.length);
+        }
+        return;
+      }
       if (e.key === 'Escape') onClose();
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [project, onClose]);
+  }, [project, onClose, lightboxOpen, images.length]);
+
+  const activeImageIndex =
+    images.length > 0 ? Math.min(selectedImageIdx, images.length - 1) : 0;
+  const activeImage = images[activeImageIndex] || '';
 
   const repoSlug = project
     ? project.githubRepo.replace('https://github.com/', '')
@@ -180,27 +207,86 @@ export default function ProjectInspectorModal({ project, onClose }) {
             {/* Scrollable Body */}
             <div className="flex-1 space-y-5 overflow-y-auto p-4 sm:space-y-6 sm:p-6">
               {/* Conditional Media Showcase (rendered ONLY when image or video is present) */}
-              {((project.imageUrl || project.image || '').trim() ||
-                (project.videoUrl || '').trim()) && (
+              {(images.length > 0 || (project.videoUrl || '').trim()) && (
                 <div
                   className={`grid grid-cols-1 gap-4 ${
-                    (project.imageUrl || project.image || '').trim() &&
-                    (project.videoUrl || '').trim()
+                    images.length > 0 && (project.videoUrl || '').trim()
                       ? 'md:grid-cols-2'
                       : ''
                   }`}
                 >
-                  {(project.imageUrl || project.image || '').trim() && (
-                    <div className="overflow-hidden rounded-lg border border-[rgba(201,168,76,0.2)] bg-[#0A0A0C] p-2">
-                      <div className="mb-2 flex items-center gap-1.5 px-1 font-mono text-[10px] uppercase tracking-wider text-[#C9A84C]">
-                        <ImageIcon className="h-3.5 w-3.5" />
-                        <span>Hardware / PCB Photo</span>
+                  {images.length > 0 && (
+                    <div className="overflow-hidden rounded-lg border border-[rgba(201,168,76,0.2)] bg-[#0A0A0C] p-2.5">
+                      <div className="mb-2 flex items-center justify-between gap-2 px-1 font-mono text-[10px] uppercase tracking-wider text-[#C9A84C]">
+                        <span className="inline-flex items-center gap-1.5">
+                          <ImageIcon className="h-3.5 w-3.5" />
+                          <span>
+                            {images.length > 1
+                              ? 'Hardware & PCB Gallery'
+                              : 'Hardware / PCB Photo'}
+                          </span>
+                        </span>
+                        <span className="text-[#96948C]">
+                          {images.length > 1
+                            ? `0${activeImageIndex + 1} / 0${images.length}`
+                            : 'CLICK TO ZOOM'}
+                        </span>
                       </div>
-                      <img
-                        src={(project.imageUrl || project.image).trim()}
-                        alt={`${project.title} hardware`}
-                        className="max-h-72 w-full rounded object-cover"
-                      />
+
+                      {/* Main Preview Frame */}
+                      <button
+                        type="button"
+                        onClick={() => setLightboxOpen(true)}
+                        aria-label={`Zoom ${project.title} photo ${activeImageIndex + 1}`}
+                        className="group/preview relative block w-full cursor-zoom-in overflow-hidden rounded border border-[rgba(201,168,76,0.16)] bg-[#121215]"
+                      >
+                        <img
+                          src={activeImage}
+                          alt={`${project.title} photo ${activeImageIndex + 1}`}
+                          className="h-56 w-full object-cover transition-transform duration-300 ease-out group-hover/preview:scale-[1.02] sm:h-64"
+                        />
+                        <span className="pointer-events-none absolute right-2.5 bottom-2.5 inline-flex items-center gap-1 rounded border border-[rgba(201,168,76,0.35)] bg-[#0A0A0C]/85 px-2 py-1 font-mono text-[10px] text-[#E2C779] backdrop-blur-sm transition-opacity duration-200 group-hover/preview:border-[#E2C779]">
+                          <ZoomIn className="h-3 w-3" />
+                          <span>Zoom</span>
+                        </span>
+                      </button>
+
+                      {/* Clickable Thumbnails (rendered ONLY when 2 or 3 photos exist) */}
+                      {images.length > 1 && (
+                        <div className="mt-2.5 grid grid-cols-3 gap-2">
+                          {images.map((imgUrl, idx) => {
+                            const isSelected = idx === activeImageIndex;
+                            return (
+                              <button
+                                key={`${imgUrl}-${idx}`}
+                                type="button"
+                                onClick={() => setSelectedImageIdx(idx)}
+                                className={`group/thumb relative cursor-pointer overflow-hidden rounded border transition-all duration-200 ${
+                                  isSelected
+                                    ? 'border-[#E2C779] ring-1 ring-[#C9A84C]/50'
+                                    : 'border-[rgba(201,168,76,0.18)] opacity-70 hover:border-[#C9A84C]/60 hover:opacity-100'
+                                }`}
+                              >
+                                <img
+                                  src={imgUrl}
+                                  alt={`${project.title} angle ${idx + 1}`}
+                                  className="h-14 w-full object-cover sm:h-16"
+                                  loading="lazy"
+                                />
+                                <span
+                                  className={`absolute bottom-1 left-1 rounded px-1.5 py-0.5 font-mono text-[9px] font-medium uppercase tracking-wider ${
+                                    isSelected
+                                      ? 'bg-[#C9A84C] text-[#0A0A0C]'
+                                      : 'bg-[#0A0A0C]/85 text-[#EAE8E1]'
+                                  }`}
+                                >
+                                  {idx === 0 ? '01 COVER' : `0${idx + 1}`}
+                                </span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      )}
                     </div>
                   )}
 
@@ -426,6 +512,118 @@ export default function ProjectInspectorModal({ project, onClose }) {
               </a>
             </div>
           </motion.div>
+
+          {/* Click-to-Zoom Photo Lightbox */}
+          <AnimatePresence>
+            {lightboxOpen && activeImage && (
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.18, ease: 'easeOut' }}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setLightboxOpen(false);
+                }}
+                className="fixed inset-0 z-[60] flex flex-col items-center justify-center bg-[#0A0A0C]/95 p-4 backdrop-blur-md"
+              >
+                <div
+                  onClick={(e) => e.stopPropagation()}
+                  className="mb-3 flex w-full max-w-5xl items-center justify-between gap-3"
+                >
+                  <div className="flex items-center gap-2.5">
+                    <span className="rounded border border-[rgba(201,168,76,0.35)] bg-[#C9A84C]/15 px-2.5 py-0.5 font-mono text-[11px] font-medium uppercase tracking-wider text-[#E2C779]">
+                      {activeImageIndex === 0
+                        ? '01 COVER'
+                        : `ANGLE 0${activeImageIndex + 1}`}
+                    </span>
+                    <span className="truncate font-display text-sm font-semibold text-[#EAE8E1] sm:text-base">
+                      {project.title}
+                    </span>
+                    {images.length > 1 && (
+                      <span className="font-mono text-xs text-[#96948C]">
+                        ({activeImageIndex + 1}/{images.length})
+                      </span>
+                    )}
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => setLightboxOpen(false)}
+                    aria-label="Close photo zoom"
+                    className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-md border border-[rgba(201,168,76,0.3)] bg-[#121215] text-[#EAE8E1] transition-colors hover:border-[#E2C779]"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
+
+                <div
+                  onClick={(e) => e.stopPropagation()}
+                  className="relative flex max-h-[78dvh] w-full max-w-5xl items-center justify-center"
+                >
+                  {images.length > 1 && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setSelectedImageIdx(
+                          (activeImageIndex - 1 + images.length) % images.length
+                        )
+                      }
+                      aria-label="Previous photo"
+                      className="absolute left-2 z-10 inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[rgba(201,168,76,0.35)] bg-[#0A0A0C]/85 text-[#EAE8E1] backdrop-blur-sm transition-colors hover:border-[#E2C779] hover:text-[#E2C779]"
+                    >
+                      <ChevronLeft className="h-5 w-5" />
+                    </button>
+                  )}
+
+                  <img
+                    src={activeImage}
+                    alt={`${project.title} zoomed photo ${activeImageIndex + 1}`}
+                    className="max-h-[76dvh] w-auto max-w-full rounded-lg border border-[rgba(201,168,76,0.3)] bg-[#121215] object-contain shadow-[0_24px_80px_rgba(0,0,0,0.9)]"
+                  />
+
+                  {images.length > 1 && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setSelectedImageIdx((activeImageIndex + 1) % images.length)
+                      }
+                      aria-label="Next photo"
+                      className="absolute right-2 z-10 inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[rgba(201,168,76,0.35)] bg-[#0A0A0C]/85 text-[#EAE8E1] backdrop-blur-sm transition-colors hover:border-[#E2C779] hover:text-[#E2C779]"
+                    >
+                      <ChevronRight className="h-5 w-5" />
+                    </button>
+                  )}
+                </div>
+
+                {images.length > 1 && (
+                  <div
+                    onClick={(e) => e.stopPropagation()}
+                    className="mt-4 flex items-center gap-2"
+                  >
+                    {images.map((imgUrl, idx) => (
+                      <button
+                        key={`lb-${imgUrl}-${idx}`}
+                        type="button"
+                        onClick={() => setSelectedImageIdx(idx)}
+                        className={`cursor-pointer overflow-hidden rounded border transition-all ${
+                          idx === activeImageIndex
+                            ? 'border-[#E2C779] ring-1 ring-[#C9A84C]/60'
+                            : 'border-[rgba(201,168,76,0.22)] opacity-60 hover:opacity-100'
+                        }`}
+                      >
+                        <img
+                          src={imgUrl}
+                          alt={`Thumbnail ${idx + 1}`}
+                          className="h-12 w-16 object-cover"
+                        />
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </motion.div>
+            )}
+          </AnimatePresence>
         </motion.div>
       )}
     </AnimatePresence>
