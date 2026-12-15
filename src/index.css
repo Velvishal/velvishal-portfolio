@@ -320,6 +320,12 @@ html.light .fixed.inset-0.bg-\[\#0A0A0C\]\/85 {
   background-color: rgba(20, 20, 22, 0.42);
 }
 
+/* Matte image backdrops for uncropped project photos & thumbnails */
+html.light .bg-black\/50,
+html.light .bg-black\/40 {
+  background-color: #F3EFE6;
+}
+
 /* Smooth transition across theme changes */
 html.light header,
 html.light section,

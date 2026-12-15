@@ -130,11 +130,11 @@ export default function ProjectsSection({
                     <div>
                       {/* Conditional Hardware / PCB Photo (rendered only when imageUrl is set) */}
                       {cardImage && (
-                        <div className="mb-4 overflow-hidden rounded-md border border-[rgba(201,168,76,0.18)] bg-[#0A0A0C]">
+                        <div className="mb-4 flex h-44 items-center justify-center overflow-hidden rounded-md border border-[rgba(201,168,76,0.18)] bg-black/40 p-1.5">
                           <img
                             src={cardImage}
                             alt={`${project.title} hardware preview`}
-                            className="h-44 w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.02]"
+                            className="h-full w-full object-contain transition-transform duration-300 ease-out group-hover:scale-[1.02]"
                             loading="lazy"
                           />
                         </div>
