@@ -45,9 +45,12 @@ create table if not exists public.conferences (
   is_best_paper boolean not null default false,
   certificate_id text,
   certificate_image text,
+  certificate_url text,
   sort_order integer not null default 0,
   created_at timestamptz not null default now()
 );
+
+alter table public.conferences add column if not exists certificate_url text;
 
 -- 3. Internships Table
 create table if not exists public.internships (
@@ -60,9 +63,12 @@ create table if not exists public.internships (
   summary text,
   certificate_id text,
   certificate_image text,
+  certificate_url text,
   sort_order integer not null default 0,
   created_at timestamptz not null default now()
 );
+
+alter table public.internships add column if not exists certificate_url text;
 
 -- 4. Site Settings Table (Resume PDF URL, Patent Image URL, Seed Flag)
 create table if not exists public.site_settings (

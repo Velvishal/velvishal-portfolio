@@ -15,6 +15,20 @@ export function slugify(text) {
     .replace(/^-+|-+$/g, '');
 }
 
+export function getCertificateImageUrl(item) {
+  if (!item || typeof item !== 'object') return '';
+  return (
+    item.certificateUrl ||
+    item.certificate_url ||
+    item.certificateImage ||
+    item.certificate_image ||
+    item.image ||
+    item.imageUrl ||
+    item.image_url ||
+    ''
+  ).trim();
+}
+
 export function normalizeProjectImages(item) {
   const rawArray = Array.isArray(item?.images)
     ? item.images
@@ -117,6 +131,7 @@ export function mapDbConferenceToUi(row) {
     ...(isBestPaper ? ['BEST PAPER AWARD'] : []),
     scope === 'National' ? 'NATIONAL CONFERENCE' : 'INTERNATIONAL CONFERENCE',
   ];
+  const certUrl = getCertificateImageUrl(row) || null;
 
   return {
     id: row.slug || row.id,
@@ -131,13 +146,15 @@ export function mapDbConferenceToUi(row) {
     isBestPaper,
     badges,
     certificateId: row.certificate_id || null,
-    certificateImage: row.certificate_image || null,
+    certificateImage: certUrl,
+    certificateUrl: certUrl,
     sortOrder: row.sort_order ?? 0,
   };
 }
 
 export function mapUiConferenceToDb(conf, sortOrder = 0) {
   const slug = conf.slug || conf.id || slugify(conf.conference);
+  const certUrl = getCertificateImageUrl(conf) || null;
   return {
     slug,
     conference: (conf.conference || '').trim(),
@@ -148,14 +165,14 @@ export function mapUiConferenceToDb(conf, sortOrder = 0) {
     scope: conf.scope === 'National' ? 'National' : 'International',
     is_best_paper: Boolean(conf.isBestPaper),
     certificate_id: conf.certificateId ? conf.certificateId.trim() : null,
-    certificate_image: conf.certificateImage
-      ? conf.certificateImage.trim()
-      : null,
+    certificate_image: certUrl,
+    certificate_url: certUrl,
     sort_order: conf.sortOrder ?? sortOrder,
   };
 }
 
 export function mapDbInternshipToUi(row) {
+  const certUrl = getCertificateImageUrl(row) || null;
   return {
     id: row.slug || row.id,
     dbId: row.id,
@@ -166,7 +183,8 @@ export function mapDbInternshipToUi(row) {
     meta: Array.isArray(row.meta) ? row.meta : [],
     summary: row.summary || '',
     certificateId: row.certificate_id || null,
-    certificateImage: row.certificate_image || null,
+    certificateImage: certUrl,
+    certificateUrl: certUrl,
     sortOrder: row.sort_order ?? 0,
   };
 }
@@ -174,6 +192,7 @@ export function mapDbInternshipToUi(row) {
 export function mapUiInternshipToDb(intern, sortOrder = 0) {
   const slug =
     intern.slug || intern.id || slugify(`${intern.organization}-${intern.role}`);
+  const certUrl = getCertificateImageUrl(intern) || null;
   return {
     slug,
     role: (intern.role || '').trim(),
@@ -182,9 +201,8 @@ export function mapUiInternshipToDb(intern, sortOrder = 0) {
     meta: Array.isArray(intern.meta) ? intern.meta : [],
     summary: (intern.summary || '').trim(),
     certificate_id: intern.certificateId ? intern.certificateId.trim() : null,
-    certificate_image: intern.certificateImage
-      ? intern.certificateImage.trim()
-      : null,
+    certificate_image: certUrl,
+    certificate_url: certUrl,
     sort_order: intern.sortOrder ?? sortOrder,
   };
 }

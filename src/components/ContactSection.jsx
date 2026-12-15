@@ -6,6 +6,7 @@ import {
   Check,
   Copy,
   Mail,
+  MessageCircle,
   Send,
   Terminal,
 } from 'lucide-react';
@@ -15,6 +16,9 @@ import { useTheme } from '../context/ThemeContext';
 import GitHubIcon from './GitHubIcon';
 import LinkedInIcon from './LinkedInIcon';
 import SpotlightCard from './SpotlightCard';
+
+const WHATSAPP_CONNECT_URL =
+  'https://wa.me/919489421818?text=Hi%20Velvishal%2C%20I%20viewed%20your%20portfolio%20and%20would%20like%20to%20connect%20with%20you.';
 
 export default function ContactSection() {
   const { theme } = useTheme();
@@ -115,10 +119,36 @@ export default function ContactSection() {
                 <h3 className="font-display text-xl font-bold text-[#EAE8E1]">
                   Direct Email
                 </h3>
-                <p className="mt-2 break-all font-mono text-xs text-[#E2C779] sm:text-[13px]">
-                  {CONTACT_CONFIG.email}
-                </p>
-                <p className="mt-2 text-sm leading-relaxed text-[#96948C]">
+                <div className="mt-2 flex flex-wrap items-center gap-2">
+                  <p className="break-all font-mono text-xs text-[#E2C779] sm:text-[13px]">
+                    {CONTACT_CONFIG.email}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={handleCopyEmail}
+                    aria-label="Copy email address"
+                    className="inline-flex min-h-[28px] cursor-pointer items-center gap-1 rounded-md border border-[rgba(201,168,76,0.3)] bg-[#0A0A0C] px-2 py-0.5 font-mono text-[11px] text-[#EAE8E1] transition-colors duration-250 ease-out hover:border-[#E2C779] hover:text-[#E2C779]"
+                  >
+                    {copied ? (
+                      <>
+                        <Check
+                          className="h-3 w-3 text-[#E2C779]"
+                          strokeWidth={2.2}
+                        />
+                        <span className="text-[#E2C779]">Copied!</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy
+                          className="h-3 w-3 text-[#C9A84C]"
+                          strokeWidth={1.85}
+                        />
+                        <span>Copy Email</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+                <p className="mt-2.5 text-sm leading-relaxed text-[#96948C]">
                   Launch your mail client with a pre-formatted greeting or copy
                   the address in one click.
                 </p>
@@ -133,31 +163,6 @@ export default function ContactSection() {
                   <span>Send an Email</span>
                   <ArrowRight className="h-3.5 w-3.5" strokeWidth={2} />
                 </a>
-
-                <button
-                  type="button"
-                  onClick={handleCopyEmail}
-                  aria-label="Copy email address"
-                  className="inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-[rgba(201,168,76,0.3)] bg-[#0A0A0C] px-3 py-2 font-mono text-xs text-[#EAE8E1] transition-colors duration-250 ease-out hover:border-[#E2C779] hover:text-[#E2C779] sm:min-h-0"
-                >
-                  {copied ? (
-                    <>
-                      <Check
-                        className="h-3.5 w-3.5 text-[#E2C779]"
-                        strokeWidth={2.2}
-                      />
-                      <span className="text-[#E2C779]">Copied!</span>
-                    </>
-                  ) : (
-                    <>
-                      <Copy
-                        className="h-3.5 w-3.5 text-[#C9A84C]"
-                        strokeWidth={1.85}
-                      />
-                      <span>Copy Email</span>
-                    </>
-                  )}
-                </button>
               </div>
             </SpotlightCard>
           </motion.div>
@@ -264,28 +269,51 @@ export default function ContactSection() {
             </p>
           </div>
 
-          <a
-            href={PROJECT_INQUIRY_MAILTO}
-            className={`group relative inline-flex min-h-[46px] w-full shrink-0 items-center justify-center gap-2.5 overflow-hidden rounded-xl border px-6 py-3 font-display text-sm font-semibold transition-all duration-300 hover:-translate-y-0.5 active:translate-y-0 sm:w-auto sm:text-[15px] ${
-              isLight
-                ? 'border-[#9A6700]/60 bg-gradient-to-r from-[#FDF6E7] via-[#F8EBC7] to-[#FDF6E7] text-[#7D5300] shadow-[0_2px_12px_rgba(154,103,0,0.14)] hover:border-[#9A6700] hover:from-[#F8EBC7] hover:to-[#F2DFAD] hover:text-[#5E3E00] hover:shadow-[0_6px_20px_rgba(154,103,0,0.22)]'
-                : 'border-[#E2C779]/55 bg-gradient-to-r from-[#2A200E]/95 via-[#352711]/95 to-[#261D0D]/95 text-[#F5E1A4] shadow-[0_0_16px_rgba(201,168,76,0.22),inset_0_1px_0_rgba(245,225,164,0.18)] hover:border-[#F0D78C] hover:from-[#3A2C13] hover:to-[#473517] hover:text-[#FFF5D6] hover:shadow-[0_0_26px_rgba(226,199,121,0.38),inset_0_1px_0_rgba(255,245,214,0.3)]'
-            }`}
-          >
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 -translate-x-full skew-x-[-20deg] bg-gradient-to-r from-transparent via-white/20 to-transparent transition-transform duration-500 ease-out group-hover:translate-x-[140%]"
-            />
-            <Send
-              className={`relative z-10 h-4 w-4 transition-colors duration-300 ${
+          <div className="flex w-full shrink-0 flex-wrap items-center gap-3 sm:w-auto">
+            <a
+              href={WHATSAPP_CONNECT_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={`inline-flex min-h-[46px] flex-1 items-center justify-center gap-2 rounded-xl border px-5 py-3 font-display text-sm font-semibold transition-all duration-300 hover:-translate-y-0.5 active:translate-y-0 sm:flex-initial sm:text-[15px] ${
                 isLight
-                  ? 'text-[#9A6700] group-hover:text-[#5E3E00]'
-                  : 'text-[#F5E1A4] group-hover:text-[#FFF5D6]'
+                  ? 'border-[#E5E0D5] bg-[#FFFFFF] text-[#141416] shadow-[0_2px_10px_rgba(20,20,22,0.06)] hover:border-[#9A6700]/60 hover:bg-[#FAF9F6] hover:text-[#9A6700]'
+                  : 'border-[rgba(201,168,76,0.34)] bg-[#0A0A0C] text-[#EAE8E1] shadow-[0_0_14px_rgba(201,168,76,0.1)] hover:border-[#E2C779] hover:bg-[#18181D] hover:text-[#E2C779]'
               }`}
-              strokeWidth={1.9}
-            />
-            <span className="relative z-10">Request Project</span>
-          </a>
+            >
+              <MessageCircle
+                className={`h-4 w-4 shrink-0 ${
+                  isLight ? 'text-[#9A6700]' : 'text-[#C9A84C]'
+                }`}
+                strokeWidth={1.9}
+              />
+              <span className="whitespace-nowrap">Message on WhatsApp</span>
+            </a>
+
+            <a
+              href={PROJECT_INQUIRY_MAILTO}
+              className={`group relative inline-flex min-h-[46px] flex-1 items-center justify-center gap-2.5 overflow-hidden rounded-xl border px-6 py-3 font-display text-sm font-semibold transition-all duration-300 hover:-translate-y-0.5 active:translate-y-0 sm:flex-initial sm:text-[15px] ${
+                isLight
+                  ? 'border-[#9A6700]/60 bg-gradient-to-r from-[#FDF6E7] via-[#F8EBC7] to-[#FDF6E7] text-[#7D5300] shadow-[0_2px_12px_rgba(154,103,0,0.14)] hover:border-[#9A6700] hover:from-[#F8EBC7] hover:to-[#F2DFAD] hover:text-[#5E3E00] hover:shadow-[0_6px_20px_rgba(154,103,0,0.22)]'
+                  : 'border-[#E2C779]/55 bg-gradient-to-r from-[#2A200E]/95 via-[#352711]/95 to-[#261D0D]/95 text-[#F5E1A4] shadow-[0_0_16px_rgba(201,168,76,0.22),inset_0_1px_0_rgba(245,225,164,0.18)] hover:border-[#F0D78C] hover:from-[#3A2C13] hover:to-[#473517] hover:text-[#FFF5D6] hover:shadow-[0_0_26px_rgba(226,199,121,0.38),inset_0_1px_0_rgba(255,245,214,0.3)]'
+              }`}
+            >
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 -translate-x-full skew-x-[-20deg] bg-gradient-to-r from-transparent via-white/20 to-transparent transition-transform duration-500 ease-out group-hover:translate-x-[140%]"
+              />
+              <Send
+                className={`relative z-10 h-4 w-4 transition-colors duration-300 ${
+                  isLight
+                    ? 'text-[#9A6700] group-hover:text-[#5E3E00]'
+                    : 'text-[#F5E1A4] group-hover:text-[#FFF5D6]'
+                }`}
+                strokeWidth={1.9}
+              />
+              <span className="relative z-10 whitespace-nowrap">
+                Request Project
+              </span>
+            </a>
+          </div>
         </SpotlightCard>
       </div>
     </motion.section>

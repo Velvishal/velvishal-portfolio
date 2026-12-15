@@ -15,6 +15,7 @@ import {
   Wrench,
 } from 'lucide-react';
 import { CERTIFICATIONS, INTERNSHIPS } from '../data/experience';
+import { getCertificateImageUrl } from '../lib/portfolioData';
 import { useTheme } from '../context/ThemeContext';
 import SpotlightCard from './SpotlightCard';
 
@@ -160,22 +161,24 @@ export default function ExperienceSection({
                         ))}
                       </div>
 
-                      <button
-                        type="button"
-                        onClick={() =>
-                          onViewCertificate({
-                            ...item,
-                            docType: 'internship',
-                          })
-                        }
-                        className="inline-flex min-h-[44px] w-full shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-[rgba(201,168,76,0.3)] bg-[#0A0A0C] px-3.5 py-2 font-mono text-xs font-medium text-[#E2C779] transition-colors duration-250 ease-out hover:border-[#E2C779] hover:bg-[#18181D] sm:min-h-0 sm:w-auto sm:py-1.5"
-                      >
-                        <Eye
-                          className="h-3.5 w-3.5 text-[#C9A84C]"
-                          strokeWidth={1.85}
-                        />
-                        <span>View Certificate</span>
-                      </button>
+                      {Boolean(getCertificateImageUrl(item)) && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            onViewCertificate({
+                              ...item,
+                              docType: 'internship',
+                            })
+                          }
+                          className="inline-flex min-h-[44px] w-full shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-[rgba(201,168,76,0.3)] bg-[#0A0A0C] px-3.5 py-2 font-mono text-xs font-medium text-[#E2C779] transition-colors duration-250 ease-out hover:border-[#E2C779] hover:bg-[#18181D] sm:min-h-0 sm:w-auto sm:py-1.5"
+                        >
+                          <Eye
+                            className="h-3.5 w-3.5 text-[#C9A84C]"
+                            strokeWidth={1.85}
+                          />
+                          <span>View Certificate</span>
+                        </button>
+                      )}
                     </div>
                   </SpotlightCard>
                 </motion.div>

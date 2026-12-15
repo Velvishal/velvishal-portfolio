@@ -10,6 +10,7 @@ import {
   X,
 } from 'lucide-react';
 import {
+  getCertificateImageUrl,
   mapUiInternshipToDb,
   slugify,
   uploadAssetToStorage,
@@ -52,7 +53,7 @@ export default function InternshipsAdminTab({
       metaText: (item.meta || []).join(', '),
       summary: item.summary || '',
       certificateId: item.certificateId || '',
-      certificateImage: item.certificateImage || '',
+      certificateImage: getCertificateImageUrl(item),
     });
   };
 
@@ -381,16 +382,28 @@ export default function InternshipsAdminTab({
                 />
 
                 {form.certificateImage && (
-                  <div className="mt-3 flex items-center gap-3">
-                    <img
-                      src={form.certificateImage}
-                      alt="Internship certificate preview"
-                      className="h-16 w-24 rounded border border-[rgba(201,168,76,0.25)] bg-[#121215] object-cover"
-                    />
-                    <span className="inline-flex items-center gap-1 font-mono text-[11px] text-[#96948C]">
-                      <ImageIcon className="h-3.5 w-3.5 text-[#C9A84C]" />
-                      Preview linked
-                    </span>
+                  <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex items-center gap-3">
+                      <img
+                        src={form.certificateImage}
+                        alt="Internship certificate preview"
+                        className="h-20 w-32 rounded border border-[rgba(201,168,76,0.25)] bg-black/40 p-1 object-contain"
+                      />
+                      <span className="inline-flex items-center gap-1 font-mono text-[11px] text-[#96948C]">
+                        <ImageIcon className="h-3.5 w-3.5 text-[#C9A84C]" />
+                        Preview linked
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setForm((prev) => ({ ...prev, certificateImage: '' }))
+                      }
+                      className="inline-flex min-h-[34px] cursor-pointer items-center gap-1 rounded border border-red-400/25 bg-[#121215] px-2.5 py-1 font-mono text-[11px] text-red-300 hover:border-red-400/60 hover:bg-red-950/30"
+                    >
+                      <X className="h-3.5 w-3.5" />
+                      <span>Remove</span>
+                    </button>
                   </div>
                 )}
               </div>

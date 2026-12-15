@@ -11,6 +11,7 @@ import {
   Trophy,
 } from 'lucide-react';
 import { CONFERENCES, PATENT_SPOTLIGHT } from '../data/achievements';
+import { getCertificateImageUrl } from '../lib/portfolioData';
 import { useTheme } from '../context/ThemeContext';
 import SpotlightCard from './SpotlightCard';
 
@@ -180,26 +181,28 @@ export default function AchievementsSection({
               </div>
 
               <div className="flex w-full flex-col gap-2.5 sm:w-auto sm:flex-row sm:items-center">
-                <button
-                  type="button"
-                  onClick={() =>
-                    onViewCertificate({
-                      ...patent,
-                      docType: 'patent',
-                    })
-                  }
-                  className={`inline-flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 rounded-xl border px-4 py-2 font-mono text-xs font-semibold transition-all duration-250 ease-out sm:min-h-0 sm:w-auto ${
-                    isLight
-                      ? 'border-[#9A6700]/60 bg-gradient-to-r from-[#FDF6E7] to-[#F7E8C1] text-[#7D5300] shadow-[0_2px_10px_rgba(154,103,0,0.12)] hover:border-[#9A6700] hover:text-[#5E3E00]'
-                      : 'border-[#E2C779]/65 bg-gradient-to-r from-[#2A200E]/90 to-[#1E180B]/90 text-[#F5E1A4] shadow-[0_0_14px_rgba(201,168,76,0.16)] hover:border-[#F0D78C] hover:text-[#FFF5D6] hover:shadow-[0_0_20px_rgba(226,199,121,0.28)]'
-                  }`}
-                >
-                  <FileCheck
-                    className={`h-3.5 w-3.5 ${isLight ? 'text-[#9A6700]' : 'text-[#E2C779]'}`}
-                    strokeWidth={1.9}
-                  />
-                  <span>View Patent Document</span>
-                </button>
+                {Boolean(getCertificateImageUrl(patent)) && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onViewCertificate({
+                        ...patent,
+                        docType: 'patent',
+                      })
+                    }
+                    className={`inline-flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 rounded-xl border px-4 py-2 font-mono text-xs font-semibold transition-all duration-250 ease-out sm:min-h-0 sm:w-auto ${
+                      isLight
+                        ? 'border-[#9A6700]/60 bg-gradient-to-r from-[#FDF6E7] to-[#F7E8C1] text-[#7D5300] shadow-[0_2px_10px_rgba(154,103,0,0.12)] hover:border-[#9A6700] hover:text-[#5E3E00]'
+                        : 'border-[#E2C779]/65 bg-gradient-to-r from-[#2A200E]/90 to-[#1E180B]/90 text-[#F5E1A4] shadow-[0_0_14px_rgba(201,168,76,0.16)] hover:border-[#F0D78C] hover:text-[#FFF5D6] hover:shadow-[0_0_20px_rgba(226,199,121,0.28)]'
+                    }`}
+                  >
+                    <FileCheck
+                      className={`h-3.5 w-3.5 ${isLight ? 'text-[#9A6700]' : 'text-[#E2C779]'}`}
+                      strokeWidth={1.9}
+                    />
+                    <span>View Patent Document</span>
+                  </button>
+                )}
 
                 <button
                   type="button"
@@ -363,19 +366,24 @@ export default function AchievementsSection({
                         </span>
                       )}
 
-                      <button
-                        type="button"
-                        onClick={() =>
-                          onViewCertificate({
-                            ...item,
-                            docType: 'conference',
-                          })
-                        }
-                        className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-lg border border-[rgba(201,168,76,0.3)] bg-[#0A0A0C] px-3.5 py-2 font-mono text-xs font-medium text-[#E2C779] transition-colors duration-250 ease-out hover:border-[#E2C779] hover:bg-[#18181D] sm:min-h-0 sm:py-1.5"
-                      >
-                        <Eye className="h-3.5 w-3.5 text-[#C9A84C]" strokeWidth={1.85} />
-                        <span>View Certificate</span>
-                      </button>
+                      {Boolean(getCertificateImageUrl(item)) && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            onViewCertificate({
+                              ...item,
+                              docType: 'conference',
+                            })
+                          }
+                          className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-lg border border-[rgba(201,168,76,0.3)] bg-[#0A0A0C] px-3.5 py-2 font-mono text-xs font-medium text-[#E2C779] transition-colors duration-250 ease-out hover:border-[#E2C779] hover:bg-[#18181D] sm:min-h-0 sm:py-1.5"
+                        >
+                          <Eye
+                            className="h-3.5 w-3.5 text-[#C9A84C]"
+                            strokeWidth={1.85}
+                          />
+                          <span>View Certificate</span>
+                        </button>
+                      )}
                     </div>
                   </div>
                 </SpotlightCard>
