@@ -1,87 +1,45 @@
 import { useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import {
-  Bot,
-  CircuitBoard,
-  Code2,
-  Cpu,
-  GraduationCap,
-  Layers,
-} from 'lucide-react';
+import { GraduationCap, Layers } from 'lucide-react';
+import { DEFAULT_SKILLS, mapSkillCategoryToTab } from '../data/skills';
 import SpotlightCard from './SpotlightCard';
 
-const SKILL_CATEGORIES = [
-  {
-    id: 'Hardware',
-    icon: CircuitBoard,
-    skills: [
-      { name: 'Embedded System Design', badge: 'HARDWARE' },
-      { name: 'PCB Design (EasyEDA, KiCad)', badge: 'HARDWARE' },
-      { name: 'Verilog HDL', badge: 'HARDWARE' },
-    ],
-  },
-  {
-    id: 'Boards',
-    icon: Cpu,
-    skills: [
-      { name: 'Microcontrollers', badge: 'BOARDS' },
-      { name: 'FPGA Boards', badge: 'BOARDS' },
-    ],
-  },
-  {
-    id: 'Software',
-    icon: Code2,
-    skills: [
-      { name: 'MATLAB', badge: 'SOFTWARE / SIMULATION' },
-      { name: 'Python', badge: 'SOFTWARE' },
-      { name: 'C', badge: 'SOFTWARE' },
-      { name: 'Java', badge: 'SOFTWARE' },
-      { name: 'Web Development', badge: 'SOFTWARE' },
-    ],
-  },
-  {
-    id: 'Robotics & IoT',
-    icon: Bot,
-    skills: [
-      { name: 'IoT / IIoT', badge: 'EMBEDDED & IOT' },
-      { name: 'ROS 2 (Robotics)', badge: 'ROBOTICS' },
-    ],
-  },
-  {
-    id: 'AI & Vision',
-    icon: Bot,
-    skills: [
-      { name: 'AI/ML', badge: 'AI & VISION' },
-      { name: 'OpenCV', badge: 'AI & VISION' },
-      { name: 'AI Prompt Engineering', badge: 'AI & VISION' },
-    ],
-  },
+const PREFERRED_TAB_ORDER = [
+  'Hardware',
+  'Boards',
+  'Software',
+  'Robotics & IoT',
+  'AI & Vision',
 ];
 
-const TAB_OPTIONS = ['All', ...SKILL_CATEGORIES.map((c) => c.id)];
-
-export default function AboutSection() {
+export default function AboutSection({ skills = DEFAULT_SKILLS }) {
   const [selectedCategory, setSelectedCategory] = useState('All');
 
+  const normalizedSkills = useMemo(() => {
+    const source = Array.isArray(skills) && skills.length > 0 ? skills : DEFAULT_SKILLS;
+    return source.map((item) => ({
+      ...item,
+      tab: mapSkillCategoryToTab(item.category),
+    }));
+  }, [skills]);
+
+  const tabOptions = useMemo(() => {
+    const present = new Set(normalizedSkills.map((s) => s.tab));
+    const ordered = PREFERRED_TAB_ORDER.filter((tab) => present.has(tab));
+    const extras = [...present].filter(
+      (tab) => !PREFERRED_TAB_ORDER.includes(tab)
+    );
+    return ['All', ...ordered, ...extras];
+  }, [normalizedSkills]);
+
+  const effectiveCategory = tabOptions.includes(selectedCategory)
+    ? selectedCategory
+    : 'All';
+
   const visibleSkills = useMemo(() => {
-    if (selectedCategory === 'All') {
-      return SKILL_CATEGORIES.flatMap((category) =>
-        category.skills.map((item) => ({
-          skill: item.name,
-          badge: item.badge,
-          category: category.id,
-        }))
-      );
-    }
-    const found = SKILL_CATEGORIES.find((c) => c.id === selectedCategory);
-    return found
-      ? found.skills.map((item) => ({
-          skill: item.name,
-          badge: item.badge,
-          category: found.id,
-        }))
-      : [];
-  }, [selectedCategory]);
+    if (effectiveCategory === 'All') return normalizedSkills;
+    return normalizedSkills.filter((item) => item.tab === effectiveCategory);
+  }, [normalizedSkills, effectiveCategory]);
 
   return (
     <motion.section
@@ -196,8 +154,8 @@ export default function AboutSection() {
               aria-label="Skill categories"
               className="mb-6 flex flex-wrap gap-1.5 rounded-lg border border-[rgba(201,168,76,0.14)] bg-[#0A0A0C] p-1.5"
             >
-              {TAB_OPTIONS.map((tab) => {
-                const isSelected = selectedCategory === tab;
+              {tabOptions.map((tab) => {
+                const isSelected = effectiveCategory === tab;
                 return (
                   <button
                     key={tab}
@@ -205,9 +163,9 @@ export default function AboutSection() {
                     role="tab"
                     aria-selected={isSelected}
                     onClick={() => setSelectedCategory(tab)}
-                    className={`relative min-h-[44px] cursor-pointer rounded-md px-3 py-2 font-mono text-xs transition-colors duration-250 ease-out sm:min-h-0 sm:py-1.5 ${
+                    className={`relative min-h-[40px] cursor-pointer rounded-md px-3 py-1.5 font-mono text-xs transition-colors duration-250 ease-out sm:min-h-0 ${
                       isSelected
-                        ? 'text-[#0A0A0C] font-semibold'
+                        ? 'font-semibold text-[#0A0A0C]'
                         : 'text-[#96948C] hover:text-[#EAE8E1]'
                     }`}
                   >
@@ -228,31 +186,31 @@ export default function AboutSection() {
               })}
             </div>
 
-            {/* Tactile Skill Pills Grid */}
+            {/* Tactile Skill Pills Grid (2-column compact on mobile) */}
             <motion.div
               layout
-              className="grid grid-cols-1 gap-2.5 sm:grid-cols-2"
+              className="grid grid-cols-2 gap-2.5 sm:gap-3"
             >
               <AnimatePresence mode="popLayout">
-                {visibleSkills.map(({ skill, badge, category }) => (
+                {visibleSkills.map((item) => (
                   <motion.div
                     layout
-                    key={`${category}-${skill}`}
+                    key={item.id || `${item.category}-${item.name}`}
                     initial={{ opacity: 0, scale: 0.96 }}
                     animate={{ opacity: 1, scale: 1 }}
                     exit={{ opacity: 0, scale: 0.96 }}
                     transition={{ duration: 0.2, ease: 'easeOut' }}
                     whileHover={{ y: -1 }}
-                    className="group flex min-h-[44px] items-center justify-between gap-3 rounded-md border border-[rgba(201,168,76,0.14)] bg-[#0A0A0C]/90 px-3.5 py-2.5 transition-all duration-250 ease-out hover:border-[#C9A84C]/55 hover:bg-[#18181D] hover:shadow-[0_0_18px_rgba(201,168,76,0.1)] sm:min-h-0"
+                    className="group flex min-w-0 flex-col justify-between gap-1.5 rounded-md border border-[rgba(201,168,76,0.14)] bg-[#0A0A0C]/90 p-2.5 transition-all duration-250 ease-out hover:border-[#C9A84C]/55 hover:bg-[#18181D] hover:shadow-[0_0_18px_rgba(201,168,76,0.1)] sm:flex-row sm:items-center sm:gap-3 sm:p-3.5"
                   >
-                    <div className="flex items-center gap-2.5">
-                      <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#C9A84C]/60 transition-colors duration-250 group-hover:bg-[#E2C779]" />
-                      <span className="text-sm font-medium text-[#EAE8E1] transition-colors duration-250 group-hover:text-[#E2C779]">
-                        {skill}
+                    <div className="flex min-w-0 items-start gap-2 sm:items-center sm:gap-2.5">
+                      <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#C9A84C]/60 transition-colors duration-250 group-hover:bg-[#E2C779] sm:mt-0" />
+                      <span className="break-words text-xs font-medium leading-snug text-[#EAE8E1] transition-colors duration-250 group-hover:text-[#E2C779] sm:text-sm">
+                        {item.name}
                       </span>
                     </div>
-                    <span className="shrink-0 font-mono text-[10px] uppercase tracking-wider text-[#96948C]/80 group-hover:text-[#C9A84C]/85">
-                      {badge}
+                    <span className="pl-3.5 font-mono text-[10px] uppercase tracking-wider text-[#96948C]/80 group-hover:text-[#C9A84C]/85 sm:shrink-0 sm:pl-0">
+                      {item.category}
                     </span>
                   </motion.div>
                 ))}

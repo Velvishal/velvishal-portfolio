@@ -9,6 +9,7 @@ import {
   Database,
   ExternalLink,
   FileText,
+  Layers,
   Loader2,
   LogOut,
   Microchip,
@@ -19,10 +20,12 @@ import ConferencesAdminTab from '../components/admin/ConferencesAdminTab';
 import DocumentsAdminTab from '../components/admin/DocumentsAdminTab';
 import InternshipsAdminTab from '../components/admin/InternshipsAdminTab';
 import ProjectsAdminTab from '../components/admin/ProjectsAdminTab';
+import SkillsAdminTab from '../components/admin/SkillsAdminTab';
 import {
   mapDbConferenceToUi,
   mapDbInternshipToUi,
   mapDbProjectToUi,
+  mapDbSkillToUi,
   seedPortfolioDataToSupabase,
 } from '../lib/portfolioData';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
@@ -32,6 +35,7 @@ const ADMIN_TABS = [
   { id: 'projects', label: 'Projects', icon: Microchip },
   { id: 'conferences', label: 'Conferences', icon: Award },
   { id: 'internships', label: 'Internships', icon: Briefcase },
+  { id: 'skills', label: 'Skills', icon: Layers },
   { id: 'documents', label: 'Documents', icon: FileText },
 ];
 
@@ -43,6 +47,7 @@ export default function AdminPage() {
   const [dbProjects, setDbProjects] = useState([]);
   const [dbConferences, setDbConferences] = useState([]);
   const [dbInternships, setDbInternships] = useState([]);
+  const [dbSkills, setDbSkills] = useState([]);
   const [settingsMap, setSettingsMap] = useState({});
 
   const [loadingData, setLoadingData] = useState(false);
@@ -110,27 +115,37 @@ export default function AdminPage() {
 
     setLoadingData(true);
     try {
-      const [projRes, confRes, internRes, settingsRes] = await Promise.all([
-        supabase
-          .from('projects')
-          .select('*')
-          .order('sort_order', { ascending: true })
-          .order('created_at', { ascending: false }),
-        supabase
-          .from('conferences')
-          .select('*')
-          .order('sort_order', { ascending: true })
-          .order('created_at', { ascending: false }),
-        supabase
-          .from('internships')
-          .select('*')
-          .order('sort_order', { ascending: true })
-          .order('created_at', { ascending: false }),
-        supabase.from('site_settings').select('key, value'),
-      ]);
+      const [projRes, confRes, internRes, skillRes, settingsRes] =
+        await Promise.all([
+          supabase
+            .from('projects')
+            .select('*')
+            .order('sort_order', { ascending: true })
+            .order('created_at', { ascending: false }),
+          supabase
+            .from('conferences')
+            .select('*')
+            .order('sort_order', { ascending: true })
+            .order('created_at', { ascending: false }),
+          supabase
+            .from('internships')
+            .select('*')
+            .order('sort_order', { ascending: true })
+            .order('created_at', { ascending: false }),
+          supabase
+            .from('skills')
+            .select('*')
+            .order('sort_order', { ascending: true })
+            .order('created_at', { ascending: true }),
+          supabase.from('site_settings').select('key, value'),
+        ]);
 
       const firstError =
-        projRes.error || confRes.error || internRes.error || settingsRes.error;
+        projRes.error ||
+        confRes.error ||
+        internRes.error ||
+        skillRes.error ||
+        settingsRes.error;
       if (firstError) {
         handleDbError(firstError);
         return;
@@ -140,6 +155,7 @@ export default function AdminPage() {
       setDbProjects((projRes.data || []).map(mapDbProjectToUi));
       setDbConferences((confRes.data || []).map(mapDbConferenceToUi));
       setDbInternships((internRes.data || []).map(mapDbInternshipToUi));
+      setDbSkills((skillRes.data || []).map(mapDbSkillToUi));
 
       const map = {};
       for (const row of settingsRes.data || []) {
@@ -203,7 +219,8 @@ export default function AdminPage() {
     !loadingData &&
     (dbProjects.length === 0 ||
       dbConferences.length === 0 ||
-      dbInternships.length === 0);
+      dbInternships.length === 0 ||
+      dbSkills.length === 0);
 
   return (
     <div className="pcb-grid-bg min-h-screen overflow-x-clip bg-[#0A0A0C] text-[#EAE8E1]">
@@ -311,9 +328,9 @@ export default function AdminPage() {
                   Seed Existing Portfolio Items to Live Database
                 </h2>
                 <p className="mt-1 text-xs text-[#C2BEB4]">
-                  Import all 7 projects, 4 conferences, and 3 internships into
-                  Supabase in one click so every item can be edited directly
-                  here.
+                  Import all 7 projects, 4 conferences, 3 internships, and 15
+                  skills into Supabase in one click so every item can be edited
+                  directly here.
                 </p>
               </div>
             </div>
@@ -339,7 +356,7 @@ export default function AdminPage() {
           </div>
         )}
 
-        {/* 4 Management Tabs */}
+        {/* 5 Management Tabs */}
         <div
           role="tablist"
           aria-label="Admin sections"
@@ -348,6 +365,8 @@ export default function AdminPage() {
           {ADMIN_TABS.map((tab) => {
             const Icon = tab.icon;
             const isSelected = activeTab === tab.id;
+            const tabLabel =
+              tab.id === 'skills' ? `${tab.label} (${dbSkills.length})` : tab.label;
             return (
               <button
                 key={tab.id}
@@ -369,7 +388,7 @@ export default function AdminPage() {
                   />
                 )}
                 <Icon className="relative z-10 h-4 w-4" strokeWidth={1.85} />
-                <span className="relative z-10">{tab.label}</span>
+                <span className="relative z-10">{tabLabel}</span>
               </button>
             );
           })}
@@ -401,6 +420,14 @@ export default function AdminPage() {
             {activeTab === 'internships' && (
               <InternshipsAdminTab
                 internships={dbInternships}
+                onRefresh={fetchAdminData}
+                onNotify={notify}
+                onDbError={handleDbError}
+              />
+            )}
+            {activeTab === 'skills' && (
+              <SkillsAdminTab
+                skills={dbSkills}
                 onRefresh={fetchAdminData}
                 onNotify={notify}
                 onDbError={handleDbError}

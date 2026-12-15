@@ -2,12 +2,14 @@ import { useCallback, useEffect, useState } from 'react';
 import { CONFERENCES, PATENT_SPOTLIGHT } from '../data/achievements';
 import { INTERNSHIPS } from '../data/experience';
 import { PROJECTS } from '../data/projects';
+import { DEFAULT_SKILLS } from '../data/skills';
 import {
   DEFAULT_PATENT_IMAGE,
   DEFAULT_RESUME_URL,
   mapDbConferenceToUi,
   mapDbInternshipToUi,
   mapDbProjectToUi,
+  mapDbSkillToUi,
   mergeWithDefaults,
 } from '../lib/portfolioData';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
@@ -16,6 +18,7 @@ export function usePortfolioData() {
   const [projects, setProjects] = useState(PROJECTS);
   const [conferences, setConferences] = useState(CONFERENCES);
   const [internships, setInternships] = useState(INTERNSHIPS);
+  const [skills, setSkills] = useState(DEFAULT_SKILLS);
   const [resumeUrl, setResumeUrl] = useState(DEFAULT_RESUME_URL);
   const [patent, setPatent] = useState(PATENT_SPOTLIGHT);
   const [loading, setLoading] = useState(false);
@@ -25,24 +28,30 @@ export function usePortfolioData() {
 
     setLoading(true);
     try {
-      const [projRes, confRes, internRes, settingsRes] = await Promise.all([
-        supabase
-          .from('projects')
-          .select('*')
-          .order('sort_order', { ascending: true })
-          .order('created_at', { ascending: false }),
-        supabase
-          .from('conferences')
-          .select('*')
-          .order('sort_order', { ascending: true })
-          .order('created_at', { ascending: false }),
-        supabase
-          .from('internships')
-          .select('*')
-          .order('sort_order', { ascending: true })
-          .order('created_at', { ascending: false }),
-        supabase.from('site_settings').select('key, value'),
-      ]);
+      const [projRes, confRes, internRes, skillRes, settingsRes] =
+        await Promise.all([
+          supabase
+            .from('projects')
+            .select('*')
+            .order('sort_order', { ascending: true })
+            .order('created_at', { ascending: false }),
+          supabase
+            .from('conferences')
+            .select('*')
+            .order('sort_order', { ascending: true })
+            .order('created_at', { ascending: false }),
+          supabase
+            .from('internships')
+            .select('*')
+            .order('sort_order', { ascending: true })
+            .order('created_at', { ascending: false }),
+          supabase
+            .from('skills')
+            .select('*')
+            .order('sort_order', { ascending: true })
+            .order('created_at', { ascending: true }),
+          supabase.from('site_settings').select('key, value'),
+        ]);
 
       const settingsMap = {};
       if (!settingsRes.error && Array.isArray(settingsRes.data)) {
@@ -87,6 +96,17 @@ export function usePortfolioData() {
         }
       }
 
+      if (!skillRes.error && Array.isArray(skillRes.data)) {
+        if (skillRes.data.length > 0) {
+          const mapped = skillRes.data.map(mapDbSkillToUi);
+          setSkills(
+            isSeeded ? mapped : mergeWithDefaults(mapped, DEFAULT_SKILLS, 'name')
+          );
+        } else {
+          setSkills(DEFAULT_SKILLS);
+        }
+      }
+
       if (settingsMap.resume_pdf_url) {
         setResumeUrl(settingsMap.resume_pdf_url);
       } else {
@@ -119,6 +139,7 @@ export function usePortfolioData() {
     projects,
     conferences,
     internships,
+    skills,
     resumeUrl,
     patent,
     loading,

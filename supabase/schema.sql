@@ -71,11 +71,21 @@ create table if not exists public.site_settings (
   updated_at timestamptz not null default now()
 );
 
+-- 5. Skills Table
+create table if not exists public.skills (
+  id uuid primary key default gen_random_uuid(),
+  name text unique not null,
+  category text not null default 'HARDWARE',
+  sort_order integer not null default 0,
+  created_at timestamptz not null default now()
+);
+
 -- Enable Row Level Security
 alter table public.projects enable row level security;
 alter table public.conferences enable row level security;
 alter table public.internships enable row level security;
 alter table public.site_settings enable row level security;
+alter table public.skills enable row level security;
 
 -- Public Read Policies
 drop policy if exists "Public read projects" on public.projects;
@@ -89,6 +99,9 @@ create policy "Public read internships" on public.internships for select using (
 
 drop policy if exists "Public read site_settings" on public.site_settings;
 create policy "Public read site_settings" on public.site_settings for select using (true);
+
+drop policy if exists "Public read skills" on public.skills;
+create policy "Public read skills" on public.skills for select using (true);
 
 -- Authenticated Admin Write Policies
 drop policy if exists "Auth manage projects" on public.projects;
@@ -105,6 +118,10 @@ create policy "Auth manage internships" on public.internships
 
 drop policy if exists "Auth manage site_settings" on public.site_settings;
 create policy "Auth manage site_settings" on public.site_settings
+  for all to authenticated using (true) with check (true);
+
+drop policy if exists "Auth manage skills" on public.skills;
+create policy "Auth manage skills" on public.skills
   for all to authenticated using (true) with check (true);
 
 -- Storage Bucket for Certificates, Resume PDF, and Patent Document

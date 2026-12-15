@@ -30,7 +30,7 @@ const AdminPage = lazy(() => import('./pages/AdminPage'));
 const DOCK_SCROLL_THRESHOLD = 260;
 
 function PublicPortfolio() {
-  const { projects, conferences, internships, resumeUrl, patent } =
+  const { projects, conferences, internships, skills, resumeUrl, patent } =
     usePortfolioData();
 
   const [activeTab, setActiveTab] = useState('home');
@@ -151,7 +151,7 @@ function PublicPortfolio() {
             <EceBlueprintWatermarks containerRef={lowerSectionsRef} />
 
             <div className="relative z-10">
-              <AboutSection />
+              <AboutSection skills={skills} />
 
               <ProjectsSection
                 projects={projects}

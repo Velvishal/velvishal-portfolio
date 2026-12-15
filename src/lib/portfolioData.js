@@ -1,6 +1,7 @@
 import { CONFERENCES, PATENT_SPOTLIGHT } from '../data/achievements';
 import { INTERNSHIPS } from '../data/experience';
 import { PROJECTS } from '../data/projects';
+import { DEFAULT_SKILLS } from '../data/skills';
 import { STORAGE_BUCKET, supabase } from './supabase';
 
 export const DEFAULT_RESUME_URL = '/Velvishal_Resume.pdf';
@@ -188,6 +189,25 @@ export function mapUiInternshipToDb(intern, sortOrder = 0) {
   };
 }
 
+export function mapDbSkillToUi(row) {
+  return {
+    id: row.id || slugify(row.name),
+    dbId: row.id,
+    name: row.name || '',
+    category: (row.category || 'HARDWARE').trim().toUpperCase(),
+    sortOrder: row.sort_order ?? 0,
+  };
+}
+
+export function mapUiSkillToDb(skill, sortOrder = 0) {
+  const parsedOrder = Number(skill.sortOrder);
+  return {
+    name: (skill.name || '').trim(),
+    category: (skill.category || 'HARDWARE').trim().toUpperCase(),
+    sort_order: Number.isFinite(parsedOrder) ? parsedOrder : sortOrder,
+  };
+}
+
 export function mergeWithDefaults(dbItems, defaultItems, keyField = 'title') {
   if (!dbItems || dbItems.length === 0) return defaultItems;
   const seenSlugs = new Set(
@@ -244,17 +264,21 @@ export async function seedPortfolioDataToSupabase() {
   const internshipPayload = INTERNSHIPS.map((i, idx) =>
     mapUiInternshipToDb(i, idx)
   );
+  const skillPayload = DEFAULT_SKILLS.map((s, idx) => mapUiSkillToDb(s, idx));
 
-  const [projRes, confRes, internRes, seedRes] = await Promise.all([
+  const [projRes, confRes, internRes, skillRes, seedRes] = await Promise.all([
     supabase
       .from('projects')
-      .upsert(projectPayload, { onConflict: 'slug', ignoreDuplicates: false }),
+      .upsert(projectPayload, { onConflict: 'slug', ignoreDuplicates: true }),
     supabase
       .from('conferences')
-      .upsert(conferencePayload, { onConflict: 'slug', ignoreDuplicates: false }),
+      .upsert(conferencePayload, { onConflict: 'slug', ignoreDuplicates: true }),
     supabase
       .from('internships')
-      .upsert(internshipPayload, { onConflict: 'slug', ignoreDuplicates: false }),
+      .upsert(internshipPayload, { onConflict: 'slug', ignoreDuplicates: true }),
+    supabase
+      .from('skills')
+      .upsert(skillPayload, { onConflict: 'name', ignoreDuplicates: true }),
     supabase
       .from('site_settings')
       .upsert(
@@ -268,6 +292,10 @@ export async function seedPortfolioDataToSupabase() {
   ]);
 
   const firstError =
-    projRes.error || confRes.error || internRes.error || seedRes.error;
+    projRes.error ||
+    confRes.error ||
+    internRes.error ||
+    skillRes.error ||
+    seedRes.error;
   if (firstError) throw firstError;
 }
