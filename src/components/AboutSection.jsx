@@ -12,36 +12,48 @@ import SpotlightCard from './SpotlightCard';
 
 const SKILL_CATEGORIES = [
   {
-    id: 'Hardware & ECE',
+    id: 'Hardware',
     icon: CircuitBoard,
     skills: [
-      'Embedded System Design',
-      'PCB Design (EasyEDA, KiCad)',
-      'Verilog HDL',
-      'Cadence',
-      'MATLAB',
+      { name: 'Embedded System Design', badge: 'HARDWARE' },
+      { name: 'PCB Design (EasyEDA, KiCad)', badge: 'HARDWARE' },
+      { name: 'Verilog HDL', badge: 'HARDWARE' },
     ],
   },
   {
-    id: 'Boards & FPGA',
+    id: 'Boards',
     icon: Cpu,
-    skills: ['ESP32', 'Arduino Nano', 'STM32', 'Spartan-6 FPGA'],
+    skills: [
+      { name: 'Microcontrollers', badge: 'BOARDS' },
+      { name: 'FPGA Boards', badge: 'BOARDS' },
+    ],
   },
   {
     id: 'Software',
     icon: Code2,
-    skills: ['Python', 'C', 'C++', 'Java', 'JavaScript', 'HTML', 'CSS'],
+    skills: [
+      { name: 'MATLAB', badge: 'SOFTWARE / SIMULATION' },
+      { name: 'Python', badge: 'SOFTWARE' },
+      { name: 'C', badge: 'SOFTWARE' },
+      { name: 'Java', badge: 'SOFTWARE' },
+      { name: 'Web Development', badge: 'SOFTWARE' },
+    ],
   },
   {
-    id: 'Robotics & AI',
+    id: 'Robotics & IoT',
     icon: Bot,
     skills: [
-      'IoT / IIoT',
-      'AI/ML',
-      'OpenCV',
-      'ROS 2 (Robotics)',
-      'Drone/UAV Systems',
-      'AI Prompt Engineering',
+      { name: 'IoT / IIoT', badge: 'EMBEDDED & IOT' },
+      { name: 'ROS 2 (Robotics)', badge: 'ROBOTICS' },
+    ],
+  },
+  {
+    id: 'AI & Vision',
+    icon: Bot,
+    skills: [
+      { name: 'AI/ML', badge: 'AI & VISION' },
+      { name: 'OpenCV', badge: 'AI & VISION' },
+      { name: 'AI Prompt Engineering', badge: 'AI & VISION' },
     ],
   },
 ];
@@ -54,15 +66,20 @@ export default function AboutSection() {
   const visibleSkills = useMemo(() => {
     if (selectedCategory === 'All') {
       return SKILL_CATEGORIES.flatMap((category) =>
-        category.skills.map((skill) => ({
-          skill,
+        category.skills.map((item) => ({
+          skill: item.name,
+          badge: item.badge,
           category: category.id,
         }))
       );
     }
     const found = SKILL_CATEGORIES.find((c) => c.id === selectedCategory);
     return found
-      ? found.skills.map((skill) => ({ skill, category: found.id }))
+      ? found.skills.map((item) => ({
+          skill: item.name,
+          badge: item.badge,
+          category: found.id,
+        }))
       : [];
   }, [selectedCategory]);
 
@@ -117,7 +134,7 @@ export default function AboutSection() {
               </p>
               <p className="mt-4 text-sm leading-relaxed text-[#96948C] sm:text-[15px]">
                 From schematic capture and multi-layer board layout to writing
-                deterministic C/C++ firmware, Verilog RTL modules, and edge
+                deterministic Embedded C firmware, Verilog RTL modules, and edge
                 vision pipelines, I enjoy taking ideas from breadboard and CAD
                 simulation all the way to field-tested hardware.
               </p>
@@ -217,7 +234,7 @@ export default function AboutSection() {
               className="grid grid-cols-1 gap-2.5 sm:grid-cols-2"
             >
               <AnimatePresence mode="popLayout">
-                {visibleSkills.map(({ skill, category }) => (
+                {visibleSkills.map(({ skill, badge, category }) => (
                   <motion.div
                     layout
                     key={`${category}-${skill}`}
@@ -235,7 +252,7 @@ export default function AboutSection() {
                       </span>
                     </div>
                     <span className="shrink-0 font-mono text-[10px] uppercase tracking-wider text-[#96948C]/80 group-hover:text-[#C9A84C]/85">
-                      {category.split(' ')[0]}
+                      {badge}
                     </span>
                   </motion.div>
                 ))}
